@@ -1,6 +1,7 @@
 import 'package:kuliner_palembang/data/daftar_makanan.dart';
 import 'package:kuliner_palembang/providers/favorit_provider.dart';
 import 'package:kuliner_palembang/providers/profil_provider.dart';
+import 'package:kuliner_palembang/providers/tema_provider.dart';
 import 'package:kuliner_palembang/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -99,6 +100,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ],
       ),
       body: ListView(
+        key: const Key('daftar-profil'),
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
           Center(
@@ -156,6 +158,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ],
           ),
+          const SizedBox(height: 28),
+          const _KartuTema(),
           const SizedBox(height: 28),
           Text(
             _sedangEdit ? 'Ubah data diri' : 'Data diri',
@@ -265,6 +269,74 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
     return (bagian.first.characters.first + bagian[1].characters.first)
         .toUpperCase();
+  }
+}
+
+/// Pemilih tema: ikut sistem, selalu terang, atau selalu gelap.
+class _KartuTema extends StatelessWidget {
+  const _KartuTema();
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = context.watch<TemaProvider>();
+    final teks = Theme.of(context).textTheme;
+    final skema = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+      decoration: BoxDecoration(
+        color: skema.surfaceContainerLow,
+        borderRadius: AppRadius.kartuBulat,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.brightness_6_outlined, size: 22, color: skema.primary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Tampilan', style: teks.titleMedium),
+                    Text(
+                      'Pilih terang, gelap, atau ikuti pengaturan HP.',
+                      style: teks.bodySmall?.copyWith(
+                        color: skema.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          SegmentedButton<ThemeMode>(
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(
+                value: ThemeMode.system,
+                icon: Icon(Icons.brightness_auto_outlined, size: 18),
+                label: Text('Sistem'),
+              ),
+              ButtonSegment(
+                value: ThemeMode.light,
+                icon: Icon(Icons.light_mode_outlined, size: 18),
+                label: Text('Terang'),
+              ),
+              ButtonSegment(
+                value: ThemeMode.dark,
+                icon: Icon(Icons.dark_mode_outlined, size: 18),
+                label: Text('Gelap'),
+              ),
+            ],
+            selected: {tema.mode},
+            onSelectionChanged: (pilihan) => tema.ubah(pilihan.first),
+          ),
+        ],
+      ),
+    );
   }
 }
 

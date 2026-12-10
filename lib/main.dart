@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:kuliner_palembang/providers/favorit_provider.dart';
 import 'package:kuliner_palembang/providers/profil_provider.dart';
+import 'package:kuliner_palembang/providers/tema_provider.dart';
 import 'package:kuliner_palembang/screens/main_screen.dart';
 import 'package:kuliner_palembang/services/storage_service.dart';
 import 'package:kuliner_palembang/theme/app_theme.dart';
@@ -14,14 +15,17 @@ Future<void> main() async {
 
   final favoritProvider = FavoritProvider(storage);
   final profilProvider = ProfilProvider(storage);
+  final temaProvider = TemaProvider(storage);
   await favoritProvider.muat();
   await profilProvider.muat();
+  await temaProvider.muat();
 
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: favoritProvider),
         ChangeNotifierProvider.value(value: profilProvider),
+        ChangeNotifierProvider.value(value: temaProvider),
       ],
       child: const KulinerPalembangApp(),
     ),
@@ -33,12 +37,14 @@ class KulinerPalembangApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tema = context.watch<TemaProvider>();
+
     return MaterialApp(
       title: 'Kuliner Palembang',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
+      themeMode: tema.mode,
       home: const MainScreen(),
     );
   }

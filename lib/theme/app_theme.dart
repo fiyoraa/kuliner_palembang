@@ -289,6 +289,27 @@ class AppTheme {
         showCheckmark: false,
       ),
 
+      // Tombol pilihan bersegmen: bawaan Material memakai secondaryContainer
+      // (biru muda) yang bertabrakan dengan palet hangat, jadi segmen aktif
+      // memakai merah bata tonal seperti chip.
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
+            return states.contains(WidgetState.selected)
+                ? skema.primaryContainer
+                : Colors.transparent;
+          }),
+          foregroundColor: WidgetStateProperty.resolveWith((states) {
+            return states.contains(WidgetState.selected)
+                ? skema.onPrimaryContainer
+                : skema.onSurfaceVariant;
+          }),
+          side: WidgetStatePropertyAll(
+            BorderSide(color: skema.outlineVariant),
+          ),
+        ),
+      ),
+
       // Kolom isian: permukaan tonal, garis tipis, fokus merah.
       inputDecorationTheme: InputDecorationTheme(
         filled: true,

@@ -7,6 +7,7 @@ class StorageService {
   static const _kunciNama = 'profil_nama';
   static const _kunciEmail = 'profil_email';
   static const _kunciTelepon = 'profil_telepon';
+  static const _kunciModeTema = 'tema_mode';
 
   SharedPreferences? _prefs;
 
@@ -43,5 +44,15 @@ class StorageService {
     await prefs.setString(_kunciNama, nama);
     await prefs.setString(_kunciEmail, email);
     await prefs.setString(_kunciTelepon, telepon);
+  }
+
+  /// Mengembalikan `null` bila pengguna belum pernah memilih mode tema.
+  ///
+  /// Nilainya teks (`system`/`light`/`dark`) agar lapisan penyimpanan tidak
+  /// bergantung pada tipe UI.
+  String? bacaModeTema() => prefs.getString(_kunciModeTema);
+
+  Future<void> tulisModeTema(String mode) async {
+    await prefs.setString(_kunciModeTema, mode);
   }
 }

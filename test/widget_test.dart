@@ -3,6 +3,7 @@ import 'package:kuliner_palembang/data/daftar_makanan.dart';
 import 'package:kuliner_palembang/data/makanan_hari_ini.dart';
 import 'package:kuliner_palembang/providers/favorit_provider.dart';
 import 'package:kuliner_palembang/providers/profil_provider.dart';
+import 'package:kuliner_palembang/providers/tema_provider.dart';
 import 'package:kuliner_palembang/screens/main_screen.dart';
 import 'package:kuliner_palembang/services/storage_service.dart';
 import 'package:kuliner_palembang/theme/app_theme.dart';
@@ -48,6 +49,7 @@ void main() {
   group('aplikasi', () {
     late FavoritProvider favorit;
     late ProfilProvider profil;
+    late TemaProvider tema;
 
     Future<void> siapkan() async {
       SharedPreferences.setMockInitialValues({'favorit_nama_makanan': <String>[]});
@@ -55,8 +57,10 @@ void main() {
       await storage.init();
       favorit = FavoritProvider(storage);
       profil = ProfilProvider(storage);
+      tema = TemaProvider(storage);
       await favorit.muat();
       await profil.muat();
+      await tema.muat();
     }
 
     Widget bungkus() {
@@ -64,6 +68,7 @@ void main() {
         providers: [
           ChangeNotifierProvider.value(value: favorit),
           ChangeNotifierProvider.value(value: profil),
+          ChangeNotifierProvider.value(value: tema),
         ],
         child: MaterialApp(theme: AppTheme.light, home: const MainScreen()),
       );
@@ -101,6 +106,55 @@ void main() {
       await tester.tap(find.text('Favorit'));
       await tester.pumpAndSettle();
       expect(find.text('Pempek'), findsOneWidget);
+    });
+
+    testWidgets('pemilih tema di Profil mengubah mode aplikasi',
+        (tester) async {
+      await siapkan();
+      await tester.pumpWidget(bungkus());
+
+      await tester.tap(find.text('Profil'));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      // Bawaan: ikut pengaturan HP.
+      expect(tema.mode, ThemeMode.system);
+
+      // Pemilih tema ada di bawah daftar, jadi perlu digulir dulu. Tiap
+      // TextField juga punya Scrollable sendiri, karena itu ambil yang
+      // pertama (milik ListView).
+      await tester.scrollUntilVisible(
+        find.text('Gelap'),
+        300,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('daftar-profil')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+
+      await tester.tap(find.text('Gelap'));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(tema.mode, ThemeMode.dark);
+
+      await tester.tap(find.text('Terang'));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(tema.mode, ThemeMode.light);
+    });
+
+    testWidgets('pilihan tema bertahan setelah aplikasi dibuka ulang',
+        (tester) async {
+      await siapkan();
+      await tema.ubah(ThemeMode.dark);
+
+      // Provider baru membaca dari penyimpanan yang sama, seperti saat
+      // aplikasi dijalankan ulang.
+      final storageBaru = StorageService();
+      await storageBaru.init();
+      final temaBaru = TemaProvider(storageBaru);
+      await temaBaru.muat();
+      expect(temaBaru.mode, ThemeMode.dark);
     });
   });
 }
