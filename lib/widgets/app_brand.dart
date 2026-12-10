@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:kuliner_palembang/theme/app_theme.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Logo teks + ikon untuk AppBar (ringan, tanpa asset ekstra).
 class AppBrand extends StatelessWidget {
@@ -9,29 +9,23 @@ class AppBrand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.titleMedium?.copyWith(
-          color: AppColors.krem,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.2,
-        );
+    final skema = Theme.of(context).colorScheme;
+    final teks = Theme.of(context).textTheme;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 32,
-          height: 32,
+          width: 34,
+          height: 34,
           decoration: BoxDecoration(
-            color: AppColors.krem.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: AppColors.kuning.withValues(alpha: 0.45),
-            ),
+            color: skema.primary,
+            borderRadius: AppRadius.kecilBulat,
           ),
-          child: const Icon(
+          child: Icon(
             Icons.rice_bowl,
-            size: 18,
-            color: AppColors.kuning,
+            size: 19,
+            color: skema.onPrimary,
           ),
         ),
         if (!compact) ...[
@@ -39,7 +33,11 @@ class AppBrand extends StatelessWidget {
           Flexible(
             child: Text(
               'Kuliner Palembang',
-              style: style,
+              style: teks.titleMedium?.copyWith(
+                color: skema.onSurface,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.2,
+              ),
               overflow: TextOverflow.ellipsis,
             ),
           ),

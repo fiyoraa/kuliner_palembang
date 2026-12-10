@@ -1,26 +1,32 @@
-import 'package:flutter/material.dart';
 import 'package:kuliner_palembang/theme/app_theme.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// Menampilkan rating dengan ikon bintang (kuning tema).
+/// Menampilkan rating dengan ikon bintang (emas tema).
 class RatingTampilan extends StatelessWidget {
   const RatingTampilan({
     super.key,
     required this.rating,
     this.iconSize = 18,
     this.tampilkanAngka = true,
+    this.warnaTeks,
   });
 
   final double rating;
   final double iconSize;
   final bool tampilkanAngka;
 
+  /// Warna angka rating; berguna saat diletakkan di atas gambar.
+  final Color? warnaTeks;
+
   @override
   Widget build(BuildContext context) {
+    final skema = Theme.of(context).colorScheme;
+
     if (rating <= 0) {
       return Text(
         'Belum ada rating',
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: AppColors.teksSekunder,
+              color: warnaTeks ?? skema.onSurfaceVariant,
             ),
       );
     }
@@ -41,9 +47,9 @@ class RatingTampilan extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             rating.toStringAsFixed(1),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: AppColors.navy,
+                  color: warnaTeks ?? skema.onSurface,
                 ),
           ),
         ],
