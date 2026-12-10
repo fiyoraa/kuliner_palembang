@@ -1,0 +1,45 @@
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Menyimpan favorit & profil ke memori perangkat (shared_preferences).
+class StorageService {
+  static const _kunciFavorit = 'favorit_nama_makanan';
+  static const _kunciNama = 'profil_nama';
+  static const _kunciEmail = 'profil_email';
+  static const _kunciTelepon = 'profil_telepon';
+
+  SharedPreferences? _prefs;
+
+  Future<void> init() async {
+    _prefs = await SharedPreferences.getInstance();
+  }
+
+  SharedPreferences get prefs {
+    final p = _prefs;
+    if (p == null) {
+      throw StateError('StorageService belum di-init');
+    }
+    return p;
+  }
+
+  List<String> bacaFavorit() {
+    return prefs.getStringList(_kunciFavorit) ?? [];
+  }
+
+  Future<void> tulisFavorit(List<String> namaMakanan) async {
+    await prefs.setStringList(_kunciFavorit, namaMakanan);
+  }
+
+  String bacaNama() => prefs.getString(_kunciNama) ?? 'Mahasiswa ACKM';
+  String bacaEmail() => prefs.getString(_kunciEmail) ?? 'ackm@email.com';
+  String bacaTelepon() => prefs.getString(_kunciTelepon) ?? '08123456789';
+
+  Future<void> tulisProfil({
+    required String nama,
+    required String email,
+    required String telepon,
+  }) async {
+    await prefs.setString(_kunciNama, nama);
+    await prefs.setString(_kunciEmail, email);
+    await prefs.setString(_kunciTelepon, telepon);
+  }
+}
