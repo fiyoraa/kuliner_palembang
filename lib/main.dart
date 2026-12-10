@@ -1,11 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:kuliner_palembang/providers/favorit_provider.dart';
+import 'package:kuliner_palembang/providers/profil_provider.dart';
+import 'package:kuliner_palembang/screens/main_screen.dart';
+import 'package:kuliner_palembang/services/storage_service.dart';
 import 'package:kuliner_palembang/theme/app_theme.dart';
+import 'package:provider/provider.dart';
 
-void main() {
-  runApp(const KulinerPalembangApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final storage = StorageService();
+  await storage.init();
+
+  final favoritProvider = FavoritProvider(storage);
+  final profilProvider = ProfilProvider(storage);
+  await favoritProvider.muat();
+  await profilProvider.muat();
+
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: favoritProvider),
+        ChangeNotifierProvider.value(value: profilProvider),
+      ],
+      child: const KulinerPalembangApp(),
+    ),
+  );
 }
 
-/// Root widget aplikasi — mengatur tema global Material 3.
 class KulinerPalembangApp extends StatelessWidget {
   const KulinerPalembangApp({super.key});
 
@@ -15,61 +37,7 @@ class KulinerPalembangApp extends StatelessWidget {
       title: 'Kuliner Palembang',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: const PlaceholderScreen(),
-    );
-  }
-}
-
-/// Layar sementara sampai layar Utama dibuat di commit berikutnya.
-class PlaceholderScreen extends StatelessWidget {
-  const PlaceholderScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Kuliner Palembang'),
-      ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.restaurant_menu,
-                    size: 64,
-                    color: scheme.secondary,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Struktur project siap',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: scheme.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Tema warung Palembang aktif.\nLayar utama menyusul di commit berikutnya.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+      home: const MainScreen(),
     );
   }
 }
