@@ -301,7 +301,7 @@ class _KartuTema extends StatelessWidget {
                   children: [
                     Text('Tampilan', style: teks.titleMedium),
                     Text(
-                      'Pilih terang, gelap, atau ikuti pengaturan HP.',
+                      'Terang, gelap, atau ikuti pengaturan HP.',
                       style: teks.bodySmall?.copyWith(
                         color: skema.onSurfaceVariant,
                       ),
@@ -311,30 +311,110 @@ class _KartuTema extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          SegmentedButton<ThemeMode>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(
-                value: ThemeMode.system,
-                icon: Icon(Icons.brightness_auto_outlined, size: 18),
-                label: Text('Sistem'),
+          const SizedBox(height: 16),
+          // Tiga ubin sejajar, bukan SegmentedButton: label 14px tebal yang
+          // berdesakan dalam satu baris sempit terasa penuh dan sulit dibaca.
+          Row(
+            children: [
+              Expanded(
+                child: _PilihanTema(
+                  ikon: Icons.brightness_auto_outlined,
+                  label: 'Sistem',
+                  aktif: tema.mode == ThemeMode.system,
+                  onTap: () => tema.ubah(ThemeMode.system),
+                ),
               ),
-              ButtonSegment(
-                value: ThemeMode.light,
-                icon: Icon(Icons.light_mode_outlined, size: 18),
-                label: Text('Terang'),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _PilihanTema(
+                  ikon: Icons.light_mode_outlined,
+                  label: 'Terang',
+                  aktif: tema.mode == ThemeMode.light,
+                  onTap: () => tema.ubah(ThemeMode.light),
+                ),
               ),
-              ButtonSegment(
-                value: ThemeMode.dark,
-                icon: Icon(Icons.dark_mode_outlined, size: 18),
-                label: Text('Gelap'),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _PilihanTema(
+                  ikon: Icons.dark_mode_outlined,
+                  label: 'Gelap',
+                  aktif: tema.mode == ThemeMode.dark,
+                  onTap: () => tema.ubah(ThemeMode.dark),
+                ),
               ),
             ],
-            selected: {tema.mode},
-            onSelectionChanged: (pilihan) => tema.ubah(pilihan.first),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Satu pilihan tema berbentuk ubin: ikon di atas, label kecil di bawah.
+///
+/// Tingginya tetap di atas 48dp agar tetap nyaman disentuh, dan lebarnya
+/// dibagi rata sehingga ketiganya tidak pernah berdesakan.
+class _PilihanTema extends StatelessWidget {
+  const _PilihanTema({
+    required this.ikon,
+    required this.label,
+    required this.aktif,
+    required this.onTap,
+  });
+
+  final IconData ikon;
+  final String label;
+  final bool aktif;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final teks = Theme.of(context).textTheme;
+    final skema = Theme.of(context).colorScheme;
+    final warnaIsi = aktif ? skema.onPrimaryContainer : skema.onSurfaceVariant;
+
+    return Semantics(
+      selected: aktif,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: AppRadius.sedangBulat,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: AppRadius.sedangBulat,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOut,
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+            decoration: BoxDecoration(
+              color: aktif
+                  ? skema.primaryContainer
+                  : skema.surfaceContainerHighest,
+              borderRadius: AppRadius.sedangBulat,
+              // Garis transparan saat tidak aktif: ketebalan tetap sama,
+              // jadi ubin tidak bergeser saat dipilih.
+              border: Border.all(
+                color: aktif ? skema.primary : Colors.transparent,
+                width: 1.4,
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(ikon, size: 18, color: warnaIsi),
+                const SizedBox(height: 3),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: teks.labelSmall?.copyWith(
+                    color: warnaIsi,
+                    fontWeight: aktif ? FontWeight.w600 : FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -366,17 +446,28 @@ class _KartuStatistik extends StatelessWidget {
         children: [
           Icon(ikon, size: 22, color: skema.primary),
           const SizedBox(width: 14),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(nilai, style: teks.titleLarge),
-              Text(
-                label,
-                style: teks.bodySmall?.copyWith(
-                  color: skema.onSurfaceVariant,
+          // Expanded wajib: tanpa itu teks yang melebar (mis. "Hidangan" saat
+          // ukuran teks sistem diperbesar) mendorong ubin melebihi lebarnya.
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  nilai,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: teks.titleLarge,
                 ),
-              ),
-            ],
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: teks.bodySmall?.copyWith(
+                    color: skema.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

@@ -227,6 +227,11 @@ class _KartuHariIni extends StatelessWidget {
     final teks = Theme.of(context).textTheme;
     const tagHero = 'gambar-hari-ini';
 
+    // Ukuran teks sistem bisa naik sampai 200%. Tanpa tambahan tinggi,
+    // judul dua baris + label kategori akan melampaui kartu 190dp.
+    final skalaTeks = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final tinggi = 190 + (skalaTeks.clamp(1.0, 2.0) - 1) * 80;
+
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -236,7 +241,7 @@ class _KartuHariIni extends StatelessWidget {
           heroTag: tagHero,
         ),
         child: SizedBox(
-          height: 190,
+          height: tinggi,
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -261,29 +266,39 @@ class _KartuHariIni extends StatelessWidget {
                 padding: const EdgeInsets.all(18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.end,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.kuning,
-                        borderRadius: AppRadius.kecilBulat,
-                      ),
-                      child: Text(
-                        'MAKANAN HARI INI',
-                        style: teks.labelSmall?.copyWith(
-                          color: AppColors.tinta,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.6,
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.kuning,
+                          borderRadius: AppRadius.kecilBulat,
+                        ),
+                        child: Text(
+                          'MAKANAN HARI INI',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: teks.labelSmall?.copyWith(
+                            color: AppColors.tinta,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.6,
+                          ),
                         ),
                       ),
                     ),
-                    const Spacer(),
-                    SizedBox(
-                      width: 200,
+                    // Lebar mengikuti layar (maks 260) alih-alih 200 tetap,
+                    // supaya judul panjang tidak terpotong di layar sempit.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth:
+                            (MediaQuery.sizeOf(context).width * 0.62)
+                                .clamp(160, 260),
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
@@ -299,6 +314,8 @@ class _KartuHariIni extends StatelessWidget {
                           const SizedBox(height: 6),
                           Text(
                             makanan.kategori,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: teks.labelMedium?.copyWith(
                               color: Colors.white.withValues(alpha: 0.95),
                             ),

@@ -279,11 +279,25 @@ class AppTheme {
       ),
 
       chipTheme: ChipThemeData(
+        // Nonaktif: tonal tipis. Aktif: merah bata pekat dengan teks putih —
+        // pilihan kategori langsung terlihat, bukan sekadar warna pastel
+        // yang mirip dengan yang tidak dipilih.
         backgroundColor: skema.surfaceContainerLow,
-        selectedColor: skema.primaryContainer,
-        labelStyle: teks.labelMedium!,
-        secondaryLabelStyle: teks.labelMedium!,
-        side: BorderSide(color: skema.outlineVariant),
+        selectedColor: skema.primary,
+        labelStyle: teks.labelMedium!.copyWith(
+          color: skema.onSurfaceVariant,
+        ),
+        secondaryLabelStyle: teks.labelMedium!.copyWith(
+          color: skema.onPrimary,
+          fontWeight: FontWeight.w600,
+        ),
+        side: WidgetStateBorderSide.resolveWith((states) {
+          return BorderSide(
+            color: states.contains(WidgetState.selected)
+                ? skema.primary
+                : skema.outlineVariant,
+          );
+        }),
         shape: const StadiumBorder(),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         showCheckmark: false,

@@ -58,23 +58,35 @@ class MakananCard extends StatelessWidget {
             Positioned(
               top: 10,
               left: 10,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 9,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  // Tetap terang di mode gelap karena diletakkan di atas foto.
-                  color: Colors.white.withValues(alpha: 0.94),
-                  borderRadius: AppRadius.kecilBulat,
-                ),
-                child: Text(
-                  makanan.kategori,
-                  style: teks.labelSmall?.copyWith(
-                    color: AppColors.tinta,
-                    fontWeight: FontWeight.w600,
+              right: 10,
+              // Perataan kiri di dalam Positioned yang direntangkan wajib
+              // memakai Row; bila tidak, kotak label ikut melebar penuh dan
+              // gradien pita gelapnya memotong separuh foto.
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        // Tetap terang di mode gelap karena diletakkan di atas foto.
+                        color: Colors.white.withValues(alpha: 0.94),
+                        borderRadius: AppRadius.kecilBulat,
+                      ),
+                      child: Text(
+                        makanan.kategori,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: teks.labelSmall?.copyWith(
+                          color: AppColors.tinta,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
             Positioned(
@@ -96,11 +108,38 @@ class MakananCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  RatingTampilan(
-                    rating: makanan.rating,
-                    iconSize: 13,
-                    warnaTeks: Colors.white,
-                  ),
+                  // Semua rating masih 0 (belum ada survei), jadi baris ini
+                  // menampilkan harga — informasi yang lebih berguna di grid.
+                  if (makanan.rating > 0)
+                    RatingTampilan(
+                      rating: makanan.rating,
+                      iconSize: 13,
+                      tampilkanAngka: false,
+                      warnaTeks: Colors.white,
+                    )
+                  else
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.payments_outlined,
+                          size: 13,
+                          color: Color(0xE6FFFFFF),
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            makanan.hargaRingkas,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: teks.labelSmall?.copyWith(
+                              color: Colors.white.withValues(alpha: 0.95),
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                 ],
               ),
             ),

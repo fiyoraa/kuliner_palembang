@@ -25,4 +25,16 @@ class Makanan {
     required this.kisaranHarga,
     required this.rekomendasiTempat,
   });
+
+  /// Harga dalam bentuk pendek untuk label kartu, mis. "Rp16.000–Rp22.000".
+  ///
+  /// [kisaranHarga] ditulis untuk dibaca di halaman detail, jadi terlalu
+  /// panjang untuk kartu. Getter ini hanya mengambil angka Rp-nya; teks
+  /// aslinya tetap dipakai apa adanya di layar detail.
+  String get hargaRingkas {
+    final cocok = RegExp(r'Rp\s?[\d.]+').allMatches(kisaranHarga).toList();
+    if (cocok.isEmpty) return kisaranHarga;
+    if (cocok.length == 1) return cocok.first.group(0)!;
+    return '${cocok.first.group(0)}–${cocok.last.group(0)}';
+  }
 }

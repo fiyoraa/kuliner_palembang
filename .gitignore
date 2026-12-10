@@ -52,3 +52,8 @@ app.*.map.json
 tooling/
 .claude/
 CLAUDE.md
+PANDUAN_COMMIT.md
+test/tangkapan/
+test/failures/
+test/tmp_screenshot_test.dart
+audit-ui-kuliner-palembang.html

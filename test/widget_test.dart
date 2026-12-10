@@ -141,6 +141,42 @@ void main() {
       await tester.tap(find.text('Terang'));
       await tester.pump(const Duration(milliseconds: 400));
       expect(tema.mode, ThemeMode.light);
+
+      await tester.tap(find.text('Sistem'));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(tema.mode, ThemeMode.system);
+    });
+
+    testWidgets('pemilih tema tidak meluber di layar sempit', (tester) async {
+      await siapkan();
+
+      // Ukuran ponsel kecil (320dp) sekaligus teks sistem diperbesar 130%.
+      tester.view.physicalSize = const Size(320, 800) * 3;
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await tester.pumpWidget(bungkus());
+      await tester.tap(find.text('Profil'));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.scrollUntilVisible(
+        find.text('Gelap'),
+        300,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('daftar-profil')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+
+      // Dulu ubin statistik dan tombol tema meluber beberapa piksel di sini.
+      expect(tester.takeException(), isNull);
+      expect(find.text('Sistem'), findsOneWidget);
+      expect(find.text('Terang'), findsOneWidget);
+      expect(find.text('Gelap'), findsOneWidget);
     });
 
     testWidgets('pilihan tema bertahan setelah aplikasi dibuka ulang',

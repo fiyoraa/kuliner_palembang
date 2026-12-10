@@ -21,13 +21,14 @@ class RatingTampilan extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final skema = Theme.of(context).colorScheme;
+    final teks = Theme.of(context).textTheme;
 
     if (rating <= 0) {
       return Text(
         'Belum ada rating',
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: warnaTeks ?? skema.onSurfaceVariant,
-            ),
+        style: teks.bodySmall?.copyWith(
+          color: warnaTeks ?? skema.onSurfaceVariant,
+        ),
       );
     }
 
@@ -37,17 +38,17 @@ class RatingTampilan extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ...List.generate(bintangPenuh, (_) => _ikon(Icons.star)),
-        if (setengah && bintangPenuh < 5) _ikon(Icons.star_half),
+        ...List.generate(bintangPenuh, (_) => _ikon(Icons.star, skema)),
+        if (setengah && bintangPenuh < 5) _ikon(Icons.star_half, skema),
         ...List.generate(
           5 - bintangPenuh - (setengah ? 1 : 0),
-          (_) => _ikon(Icons.star_border),
+          (_) => _ikon(Icons.star_border, skema),
         ),
         if (tampilkanAngka) ...[
           const SizedBox(width: 6),
           Text(
             rating.toStringAsFixed(1),
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+            style: teks.labelMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: warnaTeks ?? skema.onSurface,
                 ),
@@ -57,7 +58,15 @@ class RatingTampilan extends StatelessWidget {
     );
   }
 
-  Widget _ikon(IconData icon) {
-    return Icon(icon, size: iconSize, color: AppColors.kuning);
+  /// Emas pekat hanya aman di atas foto gelap. Di latar terang, emas terang
+  /// (#E8B923) hanya 1,8:1 sehingga bintang nyaris tak terlihat; di situ
+  /// dipakai peran `tertiary` yang sudah dibuat lebih tua untuk kontras.
+  Widget _ikon(IconData icon, ColorScheme skema) {
+    final diAtasGambar = warnaTeks == Colors.white;
+    return Icon(
+      icon,
+      size: iconSize,
+      color: diAtasGambar ? AppColors.kuning : skema.tertiary,
+    );
   }
 }
