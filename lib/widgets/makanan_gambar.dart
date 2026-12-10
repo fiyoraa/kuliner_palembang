@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:kuliner_palembang/theme/app_theme.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Gambar makanan dari assets; diperkecil di memori untuk performa grid.
 class MakananGambar extends StatelessWidget {
@@ -27,8 +26,9 @@ class MakananGambar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
+    final dasar = width ?? height ?? 200;
     final resolvedCache = cacheWidth ??
-        ((width ?? height ?? 200) * dpr).round().clamp(120, 900);
+        ((dasar.isFinite ? dasar : 200) * dpr).round().clamp(120, 900);
 
     Widget image = Image.asset(
       gambar,
@@ -36,10 +36,10 @@ class MakananGambar extends StatelessWidget {
       width: width,
       fit: fit,
       cacheWidth: resolvedCache,
-      errorBuilder: (context, error, stackTrace) => _placeholder(),
+      errorBuilder: (context, error, stackTrace) => _placeholder(context),
       frameBuilder: (context, child, frame, wasSyncLoaded) {
         if (wasSyncLoaded || frame != null) return child;
-        return _placeholder(showProgress: true);
+        return _placeholder(context, showProgress: true);
       },
     );
 
@@ -54,22 +54,32 @@ class MakananGambar extends StatelessWidget {
     return image;
   }
 
-  Widget _placeholder({bool showProgress = false}) {
+  Widget _placeholder(BuildContext context, {bool showProgress = false}) {
+    final warna = Theme.of(context).colorScheme;
+
+    // Saat height/width berupa double.infinity (mis. di dalam GridView),
+    // ikon memakai ukuran tetap supaya tidak menghasilkan ukuran tak hingga.
+    final acuan = height ?? width ?? 200;
+    final ukuranIkon = (acuan.isFinite ? acuan : 200) * 0.28;
+
     return Container(
       height: height,
       width: width,
-      color: AppColors.abuTerang,
+      color: warna.surfaceContainerHigh,
       alignment: Alignment.center,
       child: showProgress
-          ? const SizedBox(
+          ? SizedBox(
               width: 22,
               height: 22,
-              child: CircularProgressIndicator(strokeWidth: 2),
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: warna.primary,
+              ),
             )
           : Icon(
               Icons.restaurant,
-              size: (height ?? 80) * 0.35,
-              color: AppColors.teksSekunder,
+              size: ukuranIkon.clamp(20, 64),
+              color: warna.onSurfaceVariant.withValues(alpha: 0.6),
             ),
     );
   }

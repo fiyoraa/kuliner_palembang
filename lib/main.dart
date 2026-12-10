@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:kuliner_palembang/providers/favorit_provider.dart';
 import 'package:kuliner_palembang/providers/profil_provider.dart';
 import 'package:kuliner_palembang/screens/main_screen.dart';
@@ -37,6 +37,8 @@ class KulinerPalembangApp extends StatelessWidget {
       title: 'Kuliner Palembang',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.system,
       home: const MainScreen(),
     );
   }

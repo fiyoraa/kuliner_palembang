@@ -1,83 +1,106 @@
-import 'package:flutter/material.dart';
 import 'package:kuliner_palembang/models/makanan.dart';
 import 'package:kuliner_palembang/theme/app_theme.dart';
 import 'package:kuliner_palembang/widgets/makanan_gambar.dart';
 import 'package:kuliner_palembang/widgets/rating_tampilan.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Kartu untuk GridView layar utama.
+///
+/// Gambar memenuhi seluruh kartu, dengan gradien gelap di bawah agar nama
+/// dan rating tetap terbaca.
 class MakananCard extends StatelessWidget {
   const MakananCard({
     super.key,
     required this.makanan,
     required this.onTap,
+    this.heroTag,
   });
 
   final Makanan makanan;
   final VoidCallback onTap;
 
+  /// Tag Hero gambar. Wajib unik per layar; isi berbeda bila kartu yang sama
+  /// tampil lebih dari sekali (mis. sorotan "Makanan Hari Ini").
+  final Object? heroTag;
+
   @override
   Widget build(BuildContext context) {
+    final teks = Theme.of(context).textTheme;
+
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            Expanded(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  MakananGambar(
-                    gambar: makanan.gambar,
-                    height: double.infinity,
-                    width: double.infinity,
-                    heroTag: 'gambar-${makanan.nama}',
-                    cacheWidth: 400,
-                  ),
-                  Positioned(
-                    left: 8,
-                    bottom: 8,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: AppColors.navy.withValues(alpha: 0.72),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        child: Text(
-                          makanan.kategori,
-                          style: const TextStyle(
-                            color: AppColors.krem,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+            MakananGambar(
+              gambar: makanan.gambar,
+              heroTag: heroTag ?? 'gambar-${makanan.nama}',
+              cacheWidth: 400,
+            ),
+            // Scrim: transparan di tengah, gelap pekat di bawah.
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0x66000000),
+                    Color(0x00000000),
+                    Color(0x1A000000),
+                    Color(0xD9000000),
+                  ],
+                  stops: [0, 0.28, 0.52, 1],
+                ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
+            Positioned(
+              top: 10,
+              left: 10,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 9,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  // Tetap terang di mode gelap karena diletakkan di atas foto.
+                  color: Colors.white.withValues(alpha: 0.94),
+                  borderRadius: AppRadius.kecilBulat,
+                ),
+                child: Text(
+                  makanan.kategori,
+                  style: teks.labelSmall?.copyWith(
+                    color: AppColors.tinta,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 12,
+              right: 12,
+              bottom: 12,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     makanan.nama,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.navy,
-                        ),
+                    style: teks.titleSmall?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                      height: 1.25,
+                    ),
                   ),
-                  const SizedBox(height: 6),
-                  RatingTampilan(rating: makanan.rating, iconSize: 14),
+                  const SizedBox(height: 4),
+                  RatingTampilan(
+                    rating: makanan.rating,
+                    iconSize: 13,
+                    warnaTeks: Colors.white,
+                  ),
                 ],
               ),
             ),
