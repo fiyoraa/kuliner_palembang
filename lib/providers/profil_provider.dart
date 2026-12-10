@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:kuliner_palembang/models/profil_bawaan.dart';
 import 'package:kuliner_palembang/services/storage_service.dart';
 
 class ProfilProvider extends ChangeNotifier {
@@ -6,9 +7,9 @@ class ProfilProvider extends ChangeNotifier {
 
   final StorageService _storage;
 
-  String nama = 'Mahasiswa ACKM';
-  String email = 'ackm@email.com';
-  String telepon = '08123456789';
+  String nama = ProfilBawaan.nama;
+  String email = ProfilBawaan.email;
+  String telepon = ProfilBawaan.telepon;
 
   Future<void> muat() async {
     nama = _storage.bacaNama();

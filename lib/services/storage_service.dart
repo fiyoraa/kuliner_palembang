@@ -1,3 +1,4 @@
+import 'package:kuliner_palembang/models/profil_bawaan.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Menyimpan favorit & profil ke memori perangkat (shared_preferences).
@@ -29,9 +30,10 @@ class StorageService {
     await prefs.setStringList(_kunciFavorit, namaMakanan);
   }
 
-  String bacaNama() => prefs.getString(_kunciNama) ?? 'Mahasiswa ACKM';
-  String bacaEmail() => prefs.getString(_kunciEmail) ?? 'ackm@email.com';
-  String bacaTelepon() => prefs.getString(_kunciTelepon) ?? '08123456789';
+  String bacaNama() => prefs.getString(_kunciNama) ?? ProfilBawaan.nama;
+  String bacaEmail() => prefs.getString(_kunciEmail) ?? ProfilBawaan.email;
+  String bacaTelepon() =>
+      prefs.getString(_kunciTelepon) ?? ProfilBawaan.telepon;
 
   Future<void> tulisProfil({
     required String nama,
