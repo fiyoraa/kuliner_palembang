@@ -1,9 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:kuliner_palembang/data/daftar_makanan.dart';
 import 'package:kuliner_palembang/models/makanan.dart';
 import 'package:kuliner_palembang/screens/detail_screen.dart';
-import 'package:kuliner_palembang/theme/app_theme.dart';
+import 'package:kuliner_palembang/widgets/kondisi_kosong.dart';
+import 'package:kuliner_palembang/widgets/item_muncul.dart';
 import 'package:kuliner_palembang/widgets/makanan_list_tile.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Pilihan pengurutan hasil pencarian.
+enum Urutan { relevan, nama, rating }
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -13,8 +17,17 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
+  static const _semua = 'Semua';
+
   final _controller = TextEditingController();
   String _kataKunci = '';
+  String _kategori = _semua;
+  Urutan _urutan = Urutan.relevan;
+
+  static final _kategoriTersedia = <String>[
+    _semua,
+    ...{for (final item in daftarMakanan) item.kategori},
+  ];
 
   @override
   void dispose() {
@@ -22,98 +35,144 @@ class _SearchScreenState extends State<SearchScreen> {
     super.dispose();
   }
 
+  bool get _adaFilter =>
+      _kataKunci.trim().isNotEmpty ||
+      _kategori != _semua ||
+      _urutan != Urutan.relevan;
+
   List<Makanan> get _hasil {
-    if (_kataKunci.trim().isEmpty) {
-      return daftarMakanan;
+    final q = _kataKunci.trim().toLowerCase();
+    final hasil = daftarMakanan.where((m) {
+      final cocokKata = q.isEmpty ||
+          m.nama.toLowerCase().contains(q) ||
+          m.bahanUtama.toLowerCase().contains(q) ||
+          m.kategori.toLowerCase().contains(q);
+      final cocokKategori = _kategori == _semua || m.kategori == _kategori;
+      return cocokKata && cocokKategori;
+    }).toList();
+
+    switch (_urutan) {
+      case Urutan.relevan:
+        break;
+      case Urutan.nama:
+        hasil.sort((a, b) => a.nama.compareTo(b.nama));
+      case Urutan.rating:
+        hasil.sort((a, b) => b.rating.compareTo(a.rating));
     }
-    final q = _kataKunci.toLowerCase();
-    return daftarMakanan
-        .where((m) => m.nama.toLowerCase().contains(q))
-        .toList();
+
+    return hasil;
   }
 
   void _kosongkan() {
+    _controller.clear();
+    setState(() {
+      _kataKunci = '';
+      _kategori = _semua;
+      _urutan = Urutan.relevan;
+    });
+  }
+
+  /// Hanya menghapus kata kunci; kategori & urutan dibiarkan.
+  void _hapusKataKunci() {
     _controller.clear();
     setState(() => _kataKunci = '');
   }
 
   @override
   Widget build(BuildContext context) {
+    final teks = Theme.of(context).textTheme;
+    final skema = Theme.of(context).colorScheme;
     final hasil = _hasil;
-    final sedangCari = _kataKunci.trim().isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Cari Kuliner')),
+      appBar: AppBar(
+        title: const Text('Cari Kuliner'),
+        actions: [
+          if (_adaFilter)
+            IconButton(
+              tooltip: 'Atur ulang filter',
+              onPressed: _kosongkan,
+              icon: const Icon(Icons.restart_alt),
+            ),
+          const SizedBox(width: 4),
+        ],
+      ),
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: TextField(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            child: SearchBar(
               controller: _controller,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: 'Cari berdasarkan nama...',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _kataKunci.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: 'Hapus pencarian',
-                        onPressed: _kosongkan,
-                        icon: const Icon(Icons.close),
-                      ),
-              ),
+              hintText: 'Cari nama atau bahan…',
+              leading: const Icon(Icons.search, size: 22),
+              trailing: [
+                if (_kataKunci.isNotEmpty)
+                  IconButton(
+                    tooltip: 'Hapus pencarian',
+                    onPressed: _hapusKataKunci,
+                    icon: const Icon(Icons.close, size: 20),
+                  ),
+                _TombolUrut(
+                  urutan: _urutan,
+                  onPilih: (urutan) => setState(() => _urutan = urutan),
+                ),
+                const SizedBox(width: 4),
+              ],
               onChanged: (value) => setState(() => _kataKunci = value),
             ),
           ),
+          SizedBox(
+            height: 40,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: _kategoriTersedia.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final label = _kategoriTersedia[index];
+                return ChoiceChip(
+                  label: Text(label),
+                  selected: label == _kategori,
+                  onSelected: (_) => setState(() => _kategori = label),
+                );
+              },
+            ),
+          ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                sedangCari
-                    ? '${hasil.length} hasil ditemukan'
-                    : 'Menampilkan ${hasil.length} kuliner',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.teksSekunder,
-                    ),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Text(
+              hasil.isEmpty
+                  ? 'Tidak ada hasil'
+                  : '${hasil.length} kuliner ditemukan',
+              style: teks.bodySmall?.copyWith(
+                color: skema.onSurfaceVariant,
               ),
             ),
           ),
           Expanded(
             child: hasil.isEmpty
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.search_off,
-                            size: 48,
-                            color: AppColors.teksSekunder,
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            'Tidak ditemukan',
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Coba kata lain, misalnya "pempek" atau "pindang".',
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
-                    ),
+                ? KondisiKosong(
+                    ikon: Icons.search_off,
+                    judul: 'Belum ketemu',
+                    pesan: 'Coba kata lain seperti "pempek" atau "pindang", '
+                        'atau longgarkan filternya.',
+                    labelAksi: 'Atur ulang pencarian',
+                    ikonAksi: Icons.restart_alt,
+                    onAksi: _kosongkan,
                   )
                 : ListView.builder(
+                    padding: const EdgeInsets.only(bottom: 24),
                     itemCount: hasil.length,
                     itemBuilder: (context, index) {
                       final item = hasil[index];
-                      return MakananListTile(
-                        makanan: item,
-                        onTap: () => DetailScreen.buka(context, item),
+                      return ItemMuncul(
+                        key: ValueKey(item.nama),
+                        indeks: index,
+                        child: MakananListTile(
+                          makanan: item,
+                          onTap: () => DetailScreen.buka(context, item),
+                        ),
                       );
                     },
                   ),
@@ -123,3 +182,36 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 }
+
+/// Tombol menu untuk memilih urutan hasil.
+class _TombolUrut extends StatelessWidget {
+  const _TombolUrut({required this.urutan, required this.onPilih});
+
+  final Urutan urutan;
+  final ValueChanged<Urutan> onPilih;
+
+  static const _label = {
+    Urutan.relevan: 'Relevan',
+    Urutan.nama: 'Nama A-Z',
+    Urutan.rating: 'Rating tertinggi',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<Urutan>(
+      tooltip: 'Urutkan hasil',
+      initialValue: urutan,
+      onSelected: onPilih,
+      icon: const Icon(Icons.swap_vert, size: 22),
+      itemBuilder: (context) => [
+        for (final entry in _label.entries)
+          CheckedPopupMenuItem<Urutan>(
+            value: entry.key,
+            checked: entry.key == urutan,
+            child: Text(entry.value),
+          ),
+      ],
+    );
+  }
+}
+

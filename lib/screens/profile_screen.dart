@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:kuliner_palembang/data/daftar_makanan.dart';
+import 'package:kuliner_palembang/providers/favorit_provider.dart';
 import 'package:kuliner_palembang/providers/profil_provider.dart';
 import 'package:kuliner_palembang/theme/app_theme.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -30,11 +32,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_controllerSudahDiisi) return;
+    _isiDariProfil();
+    _controllerSudahDiisi = true;
+  }
+
+  void _isiDariProfil() {
     final profil = context.read<ProfilProvider>();
     _nama.text = profil.nama;
     _email.text = profil.email;
     _telepon.text = profil.telepon;
-    _controllerSudahDiisi = true;
   }
 
   @override
@@ -46,18 +52,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _mulaiEdit() {
-    final profil = context.read<ProfilProvider>();
-    _nama.text = profil.nama;
-    _email.text = profil.email;
-    _telepon.text = profil.telepon;
+    _isiDariProfil();
     setState(() => _sedangEdit = true);
   }
 
   void _batalEdit() {
-    final profil = context.read<ProfilProvider>();
-    _nama.text = profil.nama;
-    _email.text = profil.email;
-    _telepon.text = profil.telepon;
+    _isiDariProfil();
     setState(() => _sedangEdit = false);
   }
 
@@ -70,28 +70,98 @@ class _ProfileScreenState extends State<ProfileScreen> {
         );
     if (!mounted) return;
     setState(() => _sedangEdit = false);
+    FocusScope.of(context).unfocus();
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Profil disimpan')),
+      const SnackBar(content: Text('Profil berhasil disimpan')),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final profil = context.watch<ProfilProvider>();
+    final favorit = context.watch<FavoritProvider>();
+    final teks = Theme.of(context).textTheme;
+    final skema = Theme.of(context).colorScheme;
+    final inisial = _inisial(profil.nama);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profil')),
+      appBar: AppBar(
+        title: const Text('Profil'),
+        actions: [
+          if (!_sedangEdit)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: TextButton(
+                onPressed: _mulaiEdit,
+                child: const Text('Edit'),
+              ),
+            ),
+        ],
+      ),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
           Center(
-            child: CircleAvatar(
-              radius: 48,
-              backgroundColor: AppColors.navy.withValues(alpha: 0.12),
-              child: const Icon(Icons.person, size: 48, color: AppColors.navy),
+            child: Column(
+              children: [
+                Container(
+                  width: 96,
+                  height: 96,
+                  decoration: BoxDecoration(
+                    color: skema.primaryContainer,
+                    shape: BoxShape.circle,
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    inisial,
+                    style: teks.headlineMedium?.copyWith(
+                      color: skema.onPrimaryContainer,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  profil.nama,
+                  textAlign: TextAlign.center,
+                  style: teks.titleLarge,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  profil.email,
+                  textAlign: TextAlign.center,
+                  style: teks.bodySmall?.copyWith(
+                    color: skema.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 24),
+          Row(
+            children: [
+              Expanded(
+                child: _KartuStatistik(
+                  ikon: Icons.favorite,
+                  nilai: '${favorit.daftarFavorit.length}',
+                  label: 'Favorit',
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _KartuStatistik(
+                  ikon: Icons.restaurant_menu,
+                  nilai: '${daftarMakanan.length}',
+                  label: 'Hidangan',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 28),
+          Text(
+            _sedangEdit ? 'Ubah data diri' : 'Data diri',
+            style: teks.titleMedium,
+          ),
+          const SizedBox(height: 12),
           Form(
             key: _formKey,
             child: Column(
@@ -99,7 +169,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 TextFormField(
                   controller: _nama,
                   readOnly: !_sedangEdit,
-                  decoration: const InputDecoration(labelText: 'Nama'),
+                  textInputAction: TextInputAction.next,
+                  decoration: const InputDecoration(
+                    labelText: 'Nama',
+                    prefixIcon: Icon(Icons.person_outline),
+                  ),
                   validator: (v) {
                     if (v == null || v.trim().isEmpty) {
                       return 'Nama wajib diisi';
@@ -107,28 +181,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 TextFormField(
                   controller: _email,
                   readOnly: !_sedangEdit,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'Email'),
+                  textInputAction: TextInputAction.next,
+                  decoration: const InputDecoration(
+                    labelText: 'Email',
+                    prefixIcon: Icon(Icons.alternate_email),
+                  ),
                   validator: (v) {
                     if (v == null || v.trim().isEmpty) {
                       return 'Email wajib diisi';
                     }
-                    if (!v.contains('@')) {
+                    if (!v.contains('@') || !v.contains('.')) {
                       return 'Format email tidak valid';
                     }
                     return null;
                   },
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 TextFormField(
                   controller: _telepon,
                   readOnly: !_sedangEdit,
                   keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(labelText: 'No. HP'),
+                  decoration: const InputDecoration(
+                    labelText: 'No. HP',
+                    prefixIcon: Icon(Icons.phone_outlined),
+                  ),
                   validator: (v) {
                     if (v == null || v.trim().isEmpty) {
                       return 'No. HP wajib diisi';
@@ -146,31 +227,85 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 20),
           Row(
             children: [
-              if (_sedangEdit)
+              if (_sedangEdit) ...[
                 Expanded(
                   child: OutlinedButton(
                     onPressed: _batalEdit,
                     child: const Text('Batal'),
                   ),
                 ),
-              if (_sedangEdit) const SizedBox(width: 12),
+                const SizedBox(width: 12),
+              ],
               Expanded(
-                flex: _sedangEdit ? 1 : 1,
-                child: FilledButton(
+                child: FilledButton.icon(
                   onPressed: _sedangEdit ? _simpan : _mulaiEdit,
-                  child: Text(_sedangEdit ? 'Simpan' : 'Edit Profil'),
+                  icon: Icon(
+                    _sedangEdit ? Icons.check : Icons.edit_outlined,
+                    size: 20,
+                  ),
+                  label: Text(_sedangEdit ? 'Simpan' : 'Edit Profil'),
                 ),
               ),
             ],
           ),
-          if (!_sedangEdit) ...[
-            const SizedBox(height: 12),
-            Text(
-              'Tersimpan: ${profil.nama}',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ],
+        ],
+      ),
+    );
+  }
+
+  String _inisial(String nama) {
+    final bagian = nama
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((k) => k.isNotEmpty)
+        .toList();
+    if (bagian.isEmpty) return '?';
+    if (bagian.length == 1) {
+      return bagian.first.characters.first.toUpperCase();
+    }
+    return (bagian.first.characters.first + bagian[1].characters.first)
+        .toUpperCase();
+  }
+}
+
+class _KartuStatistik extends StatelessWidget {
+  const _KartuStatistik({
+    required this.ikon,
+    required this.nilai,
+    required this.label,
+  });
+
+  final IconData ikon;
+  final String nilai;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final teks = Theme.of(context).textTheme;
+    final skema = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
+      decoration: BoxDecoration(
+        color: skema.surfaceContainerLow,
+        borderRadius: AppRadius.kartuBulat,
+      ),
+      child: Row(
+        children: [
+          Icon(ikon, size: 22, color: skema.primary),
+          const SizedBox(width: 14),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(nilai, style: teks.titleLarge),
+              Text(
+                label,
+                style: teks.bodySmall?.copyWith(
+                  color: skema.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );

@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:kuliner_palembang/providers/favorit_provider.dart';
 import 'package:kuliner_palembang/screens/detail_screen.dart';
-import 'package:kuliner_palembang/theme/app_theme.dart';
+import 'package:kuliner_palembang/screens/main_screen.dart';
+import 'package:kuliner_palembang/widgets/kondisi_kosong.dart';
+import 'package:kuliner_palembang/widgets/item_muncul.dart';
 import 'package:kuliner_palembang/widgets/makanan_list_tile.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class FavoritScreen extends StatelessWidget {
@@ -12,44 +14,48 @@ class FavoritScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final favorit = context.watch<FavoritProvider>();
     final daftar = favorit.daftarFavorit;
+    final teks = Theme.of(context).textTheme;
+    final skema = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Favorit')),
-      body: daftar.isEmpty
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.favorite_border,
-                      size: 52,
-                      color: AppColors.teksSekunder,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Belum ada favorit',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Buka detail makanan, lalu ketuk ikon hati di pojok kanan atas.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
+      appBar: AppBar(
+        title: const Text('Favorit'),
+        actions: [
+          if (daftar.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(right: 16),
+              child: Center(
+                child: Text(
+                  '${daftar.length}',
+                  style: teks.labelLarge?.copyWith(color: skema.primary),
                 ),
               ),
+            ),
+        ],
+      ),
+      body: daftar.isEmpty
+          ? KondisiKosong(
+              ikon: Icons.favorite_border,
+              judul: 'Favoritmu masih kosong',
+              pesan:
+                  'Ketuk ikon hati di halaman detail untuk menyimpan '
+                  'kuliner yang ingin kamu coba nanti.',
+              labelAksi: 'Jelajahi kuliner',
+              ikonAksi: Icons.explore_outlined,
+              onAksi: () => TabNavigasi.of(context).pindahKe(TabMenu.utama),
             )
           : ListView.builder(
-              padding: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.fromLTRB(0, 8, 0, 24),
               itemCount: daftar.length,
               itemBuilder: (context, index) {
                 final item = daftar[index];
-                return MakananListTile(
-                  makanan: item,
-                  onTap: () => DetailScreen.buka(context, item),
+                return ItemMuncul(
+                  key: ValueKey(item.nama),
+                  indeks: index,
+                  child: MakananListTile(
+                    makanan: item,
+                    onTap: () => DetailScreen.buka(context, item),
+                  ),
                 );
               },
             ),
