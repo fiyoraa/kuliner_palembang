@@ -26,6 +26,7 @@ class MakananListTile extends StatelessWidget {
             gambar: makanan.gambar,
             height: 56,
             width: 56,
+            cacheWidth: 120,
           ),
         ),
         title: Text(makanan.nama),

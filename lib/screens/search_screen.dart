@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:kuliner_palembang/data/daftar_makanan.dart';
 import 'package:kuliner_palembang/models/makanan.dart';
 import 'package:kuliner_palembang/screens/detail_screen.dart';
+import 'package:kuliner_palembang/theme/app_theme.dart';
 import 'package:kuliner_palembang/widgets/makanan_list_tile.dart';
 
 class SearchScreen extends StatefulWidget {
@@ -31,6 +32,11 @@ class _SearchScreenState extends State<SearchScreen> {
         .toList();
   }
 
+  void _kosongkan() {
+    _controller.clear();
+    setState(() => _kataKunci = '');
+  }
+
   @override
   Widget build(BuildContext context) {
     final hasil = _hasil;
@@ -44,9 +50,17 @@ class _SearchScreenState extends State<SearchScreen> {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: TextField(
               controller: _controller,
-              decoration: const InputDecoration(
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
                 hintText: 'Cari berdasarkan nama...',
-                prefixIcon: Icon(Icons.search),
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _kataKunci.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Hapus pencarian',
+                        onPressed: _kosongkan,
+                        icon: const Icon(Icons.close),
+                      ),
               ),
               onChanged: (value) => setState(() => _kataKunci = value),
             ),
@@ -59,16 +73,38 @@ class _SearchScreenState extends State<SearchScreen> {
                 sedangCari
                     ? '${hasil.length} hasil ditemukan'
                     : 'Menampilkan ${hasil.length} kuliner',
-                style: Theme.of(context).textTheme.bodySmall,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.teksSekunder,
+                    ),
               ),
             ),
           ),
           Expanded(
             child: hasil.isEmpty
                 ? Center(
-                    child: Text(
-                      'Tidak ditemukan',
-                      style: Theme.of(context).textTheme.titleMedium,
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.search_off,
+                            size: 48,
+                            color: AppColors.teksSekunder,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'Tidak ditemukan',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Coba kata lain, misalnya "pempek" atau "pindang".',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
                     ),
                   )
                 : ListView.builder(

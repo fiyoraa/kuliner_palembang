@@ -24,13 +24,15 @@ class FavoritProvider extends ChangeNotifier {
   }
 
   Future<void> tambahFavorit(String nama) async {
-    _namaFavorit.add(nama);
-    await _simpan();
+    if (_namaFavorit.add(nama)) {
+      await _simpan();
+    }
   }
 
   Future<void> hapusFavorit(String nama) async {
-    _namaFavorit.remove(nama);
-    await _simpan();
+    if (_namaFavorit.remove(nama)) {
+      await _simpan();
+    }
   }
 
   Future<void> toggleFavorit(String nama) async {

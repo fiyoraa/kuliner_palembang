@@ -178,19 +178,6 @@ const List<Makanan> daftarMakanan = [
         'Martabak HAR Simpang Sekip (Jl. Jend. Sudirman No. 597)',
   ),
   Makanan(
-    nama: 'Katupek Pitalah',
-    gambar: 'assets/images/katupek_pitalah.jpg',
-    rating: 0.0,
-    deskripsi:
-        'Ketupat lembut disajikan dengan sambal dan taburan ikan '
-        'pitalah (serutan ikan kering berbumbu) yang gurih dan pedas.',
-    kategori: 'Makanan utama',
-    bahanUtama: 'Beras ketupat, ikan kering, cabai, bawang, kelapa',
-    kisaranHarga: 'Sekitar Rp12.000-Rp20.000 per porsi (verifikasi)',
-    rekomendasiTempat:
-        'Pedagang katupek di Pasar 16 Ilir & Kuto Baru (verifikasi)',
-  ),
-  Makanan(
     nama: 'Otak-otak Bakar',
     gambar: 'assets/images/otak_otak.jpg',
     rating: 0.0,

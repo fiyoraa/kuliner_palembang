@@ -46,3 +46,9 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Lokal / bukan bagian proyek Flutter
+.tooling/
+tooling/
+.claude/
+CLAUDE.md

@@ -27,12 +27,15 @@ class DetailScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(makanan.nama),
+        title: Text(makanan.nama, overflow: TextOverflow.ellipsis),
         actions: [
           IconButton(
             tooltip: disukai ? 'Hapus dari favorit' : 'Tambah ke favorit',
             onPressed: () => favorit.toggleFavorit(makanan.nama),
-            icon: Icon(disukai ? Icons.favorite : Icons.favorite_border),
+            icon: Icon(
+              disukai ? Icons.favorite : Icons.favorite_border,
+              color: disukai ? AppColors.merahTua : AppColors.krem,
+            ),
           ),
         ],
       ),
@@ -41,8 +44,10 @@ class DetailScreen extends StatelessWidget {
         children: [
           MakananGambar(
             gambar: makanan.gambar,
-            height: 220,
+            height: 240,
             width: double.infinity,
+            heroTag: 'gambar-${makanan.nama}',
+            cacheWidth: 900,
           ),
           Padding(
             padding: const EdgeInsets.all(16),
@@ -64,17 +69,29 @@ class DetailScreen extends StatelessWidget {
                   backgroundColor: AppColors.kuning.withValues(alpha: 0.25),
                 ),
                 const SizedBox(height: 16),
-                _bagianJudul('Deskripsi'),
-                Text(makanan.deskripsi),
-                const SizedBox(height: 12),
-                _bagianJudul('Bahan utama'),
-                Text(makanan.bahanUtama),
-                const SizedBox(height: 12),
-                _bagianJudul('Kisaran harga'),
-                Text(makanan.kisaranHarga),
-                const SizedBox(height: 12),
-                _bagianJudul('Rekomendasi tempat'),
-                Text(makanan.rekomendasiTempat),
+                _infoCard(
+                  context,
+                  'Deskripsi',
+                  makanan.deskripsi,
+                ),
+                const SizedBox(height: 10),
+                _infoCard(
+                  context,
+                  'Bahan utama',
+                  makanan.bahanUtama,
+                ),
+                const SizedBox(height: 10),
+                _infoCard(
+                  context,
+                  'Kisaran harga',
+                  makanan.kisaranHarga,
+                ),
+                const SizedBox(height: 10),
+                _infoCard(
+                  context,
+                  'Rekomendasi tempat',
+                  makanan.rekomendasiTempat,
+                ),
               ],
             ),
           ),
@@ -83,14 +100,27 @@ class DetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _bagianJudul(String teks) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Text(
-        teks,
-        style: const TextStyle(
-          fontWeight: FontWeight.w600,
-          color: AppColors.merahTua,
+  Widget _infoCard(BuildContext context, String judul, String isi) {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              judul,
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                color: AppColors.merahTua,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              isi,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ],
         ),
       ),
     );

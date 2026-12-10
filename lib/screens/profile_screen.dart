@@ -46,7 +46,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _mulaiEdit() {
+    final profil = context.read<ProfilProvider>();
+    _nama.text = profil.nama;
+    _email.text = profil.email;
+    _telepon.text = profil.telepon;
     setState(() => _sedangEdit = true);
+  }
+
+  void _batalEdit() {
+    final profil = context.read<ProfilProvider>();
+    _nama.text = profil.nama;
+    _email.text = profil.email;
+    _telepon.text = profil.telepon;
+    setState(() => _sedangEdit = false);
   }
 
   Future<void> _simpan() async {
@@ -132,9 +144,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          FilledButton(
-            onPressed: _sedangEdit ? _simpan : _mulaiEdit,
-            child: Text(_sedangEdit ? 'Simpan' : 'Edit Profil'),
+          Row(
+            children: [
+              if (_sedangEdit)
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: _batalEdit,
+                    child: const Text('Batal'),
+                  ),
+                ),
+              if (_sedangEdit) const SizedBox(width: 12),
+              Expanded(
+                flex: _sedangEdit ? 1 : 1,
+                child: FilledButton(
+                  onPressed: _sedangEdit ? _simpan : _mulaiEdit,
+                  child: Text(_sedangEdit ? 'Simpan' : 'Edit Profil'),
+                ),
+              ),
+            ],
           ),
           if (!_sedangEdit) ...[
             const SizedBox(height: 12),
