@@ -61,10 +61,7 @@ class _MainScreenState extends State<MainScreen> {
       tabAktif: _tabAktif,
       pindahKe: _pindahKe,
       child: Scaffold(
-        body: IndexedStack(
-          index: _tabAktif.index,
-          children: _layar,
-        ),
+        body: IndexedStack(index: _tabAktif.index, children: _layar),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _tabAktif.index,
           onDestinationSelected: (index) => _pindahKe(TabMenu.values[index]),

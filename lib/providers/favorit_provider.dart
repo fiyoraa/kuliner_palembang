@@ -3,7 +3,7 @@ import 'package:kuliner_palembang/data/daftar_makanan.dart';
 import 'package:kuliner_palembang/models/makanan.dart';
 import 'package:kuliner_palembang/services/storage_service.dart';
 
-/// State daftar favorit — disimpan sebagai nama makanan.
+/// State daftar favorit, disimpan sebagai nama makanan.
 class FavoritProvider extends ChangeNotifier {
   FavoritProvider(this._storage);
 

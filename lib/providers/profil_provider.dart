@@ -26,11 +26,7 @@ class ProfilProvider extends ChangeNotifier {
     this.nama = nama;
     this.email = email;
     this.telepon = telepon;
-    await _storage.tulisProfil(
-      nama: nama,
-      email: email,
-      telepon: telepon,
-    );
+    await _storage.tulisProfil(nama: nama, email: email, telepon: telepon);
     notifyListeners();
   }
 }

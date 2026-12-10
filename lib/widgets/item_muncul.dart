@@ -6,11 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// Memakai [TweenAnimationBuilder] bawaan Flutter, jadi tidak ada
 /// package animasi tambahan.
 class ItemMuncul extends StatelessWidget {
-  const ItemMuncul({
-    super.key,
-    required this.indeks,
-    required this.child,
-  });
+  const ItemMuncul({super.key, required this.indeks, required this.child});
 
   final int indeks;
   final Widget child;

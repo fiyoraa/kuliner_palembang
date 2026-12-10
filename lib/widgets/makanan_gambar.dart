@@ -27,7 +27,8 @@ class MakananGambar extends StatelessWidget {
   Widget build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final dasar = width ?? height ?? 200;
-    final resolvedCache = cacheWidth ??
+    final resolvedCache =
+        cacheWidth ??
         ((dasar.isFinite ? dasar : 200) * dpr).round().clamp(120, 900);
 
     Widget image = Image.asset(

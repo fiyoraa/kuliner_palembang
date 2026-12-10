@@ -5,6 +5,7 @@ import 'package:kuliner_palembang/providers/favorit_provider.dart';
 import 'package:kuliner_palembang/providers/profil_provider.dart';
 import 'package:kuliner_palembang/providers/tema_provider.dart';
 import 'package:kuliner_palembang/screens/main_screen.dart';
+import 'package:kuliner_palembang/services/peta_service.dart';
 import 'package:kuliner_palembang/services/storage_service.dart';
 import 'package:kuliner_palembang/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,6 +38,27 @@ void main() {
     });
   });
 
+  group('bagikan', () {
+    test('teks bagikan memuat data asli tiap hidangan', () {
+      for (final makanan in daftarMakanan) {
+        final teks = BagikanService.teks(makanan);
+        expect(teks, contains(makanan.nama));
+        expect(teks, contains(makanan.deskripsi));
+        expect(teks, contains(makanan.kisaranHarga));
+        expect(teks, contains(makanan.rekomendasiTempat));
+        expect(teks, contains('google.com/maps'));
+      }
+    });
+
+    test('tautan peta mengarah ke pencarian Maps', () {
+      final makanan = daftarMakanan.first;
+      final uri = PetaService.tautanPeta(makanan);
+      expect(uri.host, 'www.google.com');
+      expect(uri.path, '/maps/search/');
+      expect(uri.queryParameters['api'], '1');
+    });
+  });
+
   group('tema', () {
     test('mode terang & gelap konsisten Material 3', () {
       expect(AppTheme.light.useMaterial3, isTrue);
@@ -52,7 +74,9 @@ void main() {
     late TemaProvider tema;
 
     Future<void> siapkan() async {
-      SharedPreferences.setMockInitialValues({'favorit_nama_makanan': <String>[]});
+      SharedPreferences.setMockInitialValues({
+        'favorit_nama_makanan': <String>[],
+      });
       final storage = StorageService();
       await storage.init();
       favorit = FavoritProvider(storage);
@@ -95,8 +119,9 @@ void main() {
       expect(find.text('Cari Kuliner'), findsWidgets);
     });
 
-    testWidgets('favorit tersinkron dari detail ke layar favorit',
-        (tester) async {
+    testWidgets('favorit tersinkron dari detail ke layar favorit', (
+      tester,
+    ) async {
       await siapkan();
       await tester.pumpWidget(bungkus());
 
@@ -108,8 +133,9 @@ void main() {
       expect(find.text('Pempek'), findsOneWidget);
     });
 
-    testWidgets('pemilih tema di Profil mengubah mode aplikasi',
-        (tester) async {
+    testWidgets('pemilih tema di Profil mengubah mode aplikasi', (
+      tester,
+    ) async {
       await siapkan();
       await tester.pumpWidget(bungkus());
 
@@ -179,8 +205,9 @@ void main() {
       expect(find.text('Gelap'), findsOneWidget);
     });
 
-    testWidgets('pilihan tema bertahan setelah aplikasi dibuka ulang',
-        (tester) async {
+    testWidgets('pilihan tema bertahan setelah aplikasi dibuka ulang', (
+      tester,
+    ) async {
       await siapkan();
       await tema.ubah(ThemeMode.dark);
 

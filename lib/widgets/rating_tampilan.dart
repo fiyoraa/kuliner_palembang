@@ -49,9 +49,9 @@ class RatingTampilan extends StatelessWidget {
           Text(
             rating.toStringAsFixed(1),
             style: teks.labelMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: warnaTeks ?? skema.onSurface,
-                ),
+              fontWeight: FontWeight.w600,
+              color: warnaTeks ?? skema.onSurface,
+            ),
           ),
         ],
       ],

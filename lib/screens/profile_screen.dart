@@ -65,16 +65,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _simpan() async {
     if (!_formKey.currentState!.validate()) return;
     await context.read<ProfilProvider>().simpan(
-          nama: _nama.text.trim(),
-          email: _email.text.trim(),
-          telepon: _telepon.text.trim(),
-        );
+      nama: _nama.text.trim(),
+      email: _email.text.trim(),
+      telepon: _telepon.text.trim(),
+    );
     if (!mounted) return;
     setState(() => _sedangEdit = false);
     FocusScope.of(context).unfocus();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Profil berhasil disimpan')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Profil berhasil disimpan')));
   }
 
   @override
@@ -285,7 +285,7 @@ class _KartuTema extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
       decoration: BoxDecoration(
-        color: skema.surfaceContainerLow,
+        color: Permukaan.baca(skema),
         borderRadius: AppRadius.kartuBulat,
       ),
       child: Column(
@@ -439,7 +439,7 @@ class _KartuStatistik extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
       decoration: BoxDecoration(
-        color: skema.surfaceContainerLow,
+        color: Permukaan.baca(skema),
         borderRadius: AppRadius.kartuBulat,
       ),
       child: Row(

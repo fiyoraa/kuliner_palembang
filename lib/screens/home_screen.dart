@@ -80,8 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Text('Mau cari kuliner apa?', style: teks.headlineSmall),
                   const SizedBox(height: 16),
                   _BilahPencarian(
-                    onTap: () =>
-                        TabNavigasi.of(context).pindahKe(TabMenu.cari),
+                    onTap: () => TabNavigasi.of(context).pindahKe(TabMenu.cari),
                   ),
                 ],
               ),
@@ -108,8 +107,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     return ChoiceChip(
                       label: Text(label),
                       selected: label == _kategoriAktif,
-                      onSelected: (_) =>
-                          setState(() => _kategoriAktif = label),
+                      onSelected: (_) => setState(() => _kategoriAktif = label),
                     );
                   },
                 ),
@@ -148,21 +146,18 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisSpacing: 14,
                 childAspectRatio: 0.78,
               ),
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final item = daftar[index];
-                  return ItemMuncul(
-                    // Kunci per kategori agar animasi ulang saat filter ganti.
-                    key: ValueKey('$_kategoriAktif-${item.nama}'),
-                    indeks: index,
-                    child: MakananCard(
-                      makanan: item,
-                      onTap: () => DetailScreen.buka(context, item),
-                    ),
-                  );
-                },
-                childCount: daftar.length,
-              ),
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final item = daftar[index];
+                return ItemMuncul(
+                  // Kunci per kategori agar animasi ulang saat filter ganti.
+                  key: ValueKey('$_kategoriAktif-${item.nama}'),
+                  indeks: index,
+                  child: MakananCard(
+                    makanan: item,
+                    onTap: () => DetailScreen.buka(context, item),
+                  ),
+                );
+              }, childCount: daftar.length),
             ),
           ),
         ],
@@ -216,7 +211,7 @@ class _BilahPencarian extends StatelessWidget {
   }
 }
 
-/// Kartu besar "Makanan Hari Ini" — berganti setiap hari menurut tanggal.
+/// Kartu besar "Makanan Hari Ini", berganti setiap hari menurut tanggal.
 class _KartuHariIni extends StatelessWidget {
   const _KartuHariIni({required this.makanan});
 
@@ -227,28 +222,21 @@ class _KartuHariIni extends StatelessWidget {
     final teks = Theme.of(context).textTheme;
     const tagHero = 'gambar-hari-ini';
 
-    // Ukuran teks sistem bisa naik sampai 200%. Tanpa tambahan tinggi,
-    // judul dua baris + label kategori akan melampaui kartu 190dp.
+    // Ukuran teks sistem bisa naik sampai 200%. Tanpa tambahan tinggi, // judul dua baris + label kategori akan melampaui kartu 190dp.
     final skalaTeks = MediaQuery.textScalerOf(context).scale(14) / 14;
     final tinggi = 190 + (skalaTeks.clamp(1.0, 2.0) - 1) * 80;
 
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => DetailScreen.buka(
-          context,
-          makanan,
-          heroTag: tagHero,
-        ),
+        onTap: () => DetailScreen.buka(context, makanan, heroTag: tagHero),
         child: SizedBox(
           height: tinggi,
           child: Stack(
             fit: StackFit.expand,
             children: [
               MakananGambar(
-                gambar: makanan.gambar,
-                // Tag berbeda dari kartu di grid agar Hero tetap unik,
-                // DetailScreen memakai 'gambar-<nama>' untuk kartu grid.
+                gambar: makanan.gambar, // Tag berbeda dari kartu di grid agar Hero tetap unik, // DetailScreen memakai 'gambar-<nama>' untuk kartu grid.
                 heroTag: tagHero,
                 cacheWidth: 800,
               ),
@@ -290,14 +278,11 @@ class _KartuHariIni extends StatelessWidget {
                           ),
                         ),
                       ),
-                    ),
-                    // Lebar mengikuti layar (maks 260) alih-alih 200 tetap,
-                    // supaya judul panjang tidak terpotong di layar sempit.
+                    ), // Lebar mengikuti layar (maks 260) alih-alih 200 tetap, // supaya judul panjang tidak terpotong di layar sempit.
                     ConstrainedBox(
                       constraints: BoxConstraints(
-                        maxWidth:
-                            (MediaQuery.sizeOf(context).width * 0.62)
-                                .clamp(160, 260),
+                        maxWidth: (MediaQuery.sizeOf(context).width * 0.62)
+                            .clamp(160, 260),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

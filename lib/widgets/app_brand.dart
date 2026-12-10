@@ -22,11 +22,7 @@ class AppBrand extends StatelessWidget {
             color: skema.primary,
             borderRadius: AppRadius.kecilBulat,
           ),
-          child: Icon(
-            Icons.rice_bowl,
-            size: 19,
-            color: skema.onPrimary,
-          ),
+          child: Icon(Icons.rice_bowl, size: 19, color: skema.onPrimary),
         ),
         if (!compact) ...[
           const SizedBox(width: 10),

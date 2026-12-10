@@ -43,7 +43,8 @@ class _SearchScreenState extends State<SearchScreen> {
   List<Makanan> get _hasil {
     final q = _kataKunci.trim().toLowerCase();
     final hasil = daftarMakanan.where((m) {
-      final cocokKata = q.isEmpty ||
+      final cocokKata =
+          q.isEmpty ||
           m.nama.toLowerCase().contains(q) ||
           m.bahanUtama.toLowerCase().contains(q) ||
           m.kategori.toLowerCase().contains(q);
@@ -145,9 +146,7 @@ class _SearchScreenState extends State<SearchScreen> {
               hasil.isEmpty
                   ? 'Tidak ada hasil'
                   : '${hasil.length} kuliner ditemukan',
-              style: teks.bodySmall?.copyWith(
-                color: skema.onSurfaceVariant,
-              ),
+              style: teks.bodySmall?.copyWith(color: skema.onSurfaceVariant),
             ),
           ),
           Expanded(
@@ -155,7 +154,8 @@ class _SearchScreenState extends State<SearchScreen> {
                 ? KondisiKosong(
                     ikon: Icons.search_off,
                     judul: 'Belum ketemu',
-                    pesan: 'Coba kata lain seperti "pempek" atau "pindang", '
+                    pesan:
+                        'Coba kata lain seperti "pempek" atau "pindang", '
                         'atau longgarkan filternya.',
                     labelAksi: 'Atur ulang pencarian',
                     ikonAksi: Icons.restart_alt,
@@ -214,4 +214,3 @@ class _TombolUrut extends StatelessWidget {
     );
   }
 }
-

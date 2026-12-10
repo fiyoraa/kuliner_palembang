@@ -38,8 +38,7 @@ class MakananCard extends StatelessWidget {
               gambar: makanan.gambar,
               heroTag: heroTag ?? 'gambar-${makanan.nama}',
               cacheWidth: 400,
-            ),
-            // Scrim: transparan di tengah, gelap pekat di bawah.
+            ), // Scrim: transparan di tengah, gelap pekat di bawah.
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -58,8 +57,7 @@ class MakananCard extends StatelessWidget {
             Positioned(
               top: 10,
               left: 10,
-              right: 10,
-              // Perataan kiri di dalam Positioned yang direntangkan wajib
+              right: 10, // Perataan kiri di dalam Positioned yang direntangkan wajib
               // memakai Row; bila tidak, kotak label ikut melebar penuh dan
               // gradien pita gelapnya memotong separuh foto.
               child: Row(
@@ -107,9 +105,10 @@ class MakananCard extends StatelessWidget {
                       height: 1.25,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  // Semua rating masih 0 (belum ada survei), jadi baris ini
-                  // menampilkan harga — informasi yang lebih berguna di grid.
+                  const SizedBox(
+                    height: 4,
+                  ), // Semua rating masih 0 (belum ada survei), jadi baris ini
+                  // menampilkan harga, informasi yang lebih berguna di grid.
                   if (makanan.rating > 0)
                     RatingTampilan(
                       rating: makanan.rating,

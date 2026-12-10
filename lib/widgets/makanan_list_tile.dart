@@ -26,6 +26,13 @@ class MakananListTile extends StatelessWidget {
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      color: Permukaan.pilih(skema),
+      // Garis tepi menandai "baris yang bisa dibuka menuju layar lain"
+      // menurut aturan permukaan kartu di app_theme.dart.
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.kartuBulat,
+        side: BorderSide(color: skema.outlineVariant),
+      ),
       child: InkWell(
         onTap: onTap,
         child: Padding(

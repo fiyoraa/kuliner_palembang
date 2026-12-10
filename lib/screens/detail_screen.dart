@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:kuliner_palembang/models/asal_usul.dart';
 import 'package:kuliner_palembang/models/makanan.dart';
 import 'package:kuliner_palembang/providers/favorit_provider.dart';
 import 'package:kuliner_palembang/services/peta_service.dart';
@@ -8,11 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class DetailScreen extends StatelessWidget {
-  const DetailScreen({
-    super.key,
-    required this.makanan,
-    this.heroTag,
-  });
+  const DetailScreen({super.key, required this.makanan, this.heroTag});
 
   final Makanan makanan;
 
@@ -60,6 +58,44 @@ class DetailScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _bagikan(BuildContext context) async {
+    final pembuka = ScaffoldMessenger.of(context);
+    try {
+      final berhasil = await BagikanService.bagikan(makanan);
+      if (berhasil || !context.mounted) return;
+      pembuka.showSnackBar(
+        SnackBar(
+          content: const Text('Bagikan tidak tersedia di perangkat ini.'),
+          action: SnackBarAction(
+            label: 'Salin teks',
+            onPressed: () => _salinTeks(pembuka),
+          ),
+        ),
+      );
+    } catch (_) {
+      // Lembar bagikan bisa gagal karena alasan platform yang tidak kita
+      // kendalikan (mis. tidak ada aplikasi tujuan). Jangan biarkan aplikasi
+      // diam saja: tawarkan salinan teks sebagai jalan keluar.
+      if (!context.mounted) return;
+      pembuka.showSnackBar(
+        SnackBar(
+          content: const Text('Bagikan gagal dibuka.'),
+          action: SnackBarAction(
+            label: 'Salin teks',
+            onPressed: () => _salinTeks(pembuka),
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _salinTeks(ScaffoldMessengerState pembuka) async {
+    await Clipboard.setData(ClipboardData(text: BagikanService.teks(makanan)));
+    pembuka.showSnackBar(
+      const SnackBar(content: Text('Teks disalin ke papan klip')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final teks = Theme.of(context).textTheme;
@@ -68,7 +104,11 @@ class DetailScreen extends StatelessWidget {
     return Scaffold(
       body: CustomScrollView(
         slivers: [
-          _KepalaGambar(makanan: makanan, heroTag: heroTag),
+          _KepalaGambar(
+            makanan: makanan,
+            heroTag: heroTag,
+            onBagikan: () => _bagikan(context),
+          ),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
@@ -86,22 +126,27 @@ class DetailScreen extends StatelessWidget {
                         label: makanan.kategori,
                       ),
                       _ChipInfo(
+                        ikon: Icons.public,
+                        label: makanan.asalUsul.akarBudaya,
+                      ),
+                      _ChipInfo(
                         ikon: Icons.payments_outlined,
                         label: makanan.kisaranHarga,
                       ),
                     ],
                   ),
                   const SizedBox(height: 20),
-                  _Seksi(
-                    judul: 'Tentang hidangan ini',
-                    isi: makanan.deskripsi,
-                  ),
+                  _Seksi(judul: 'Tentang hidangan ini', isi: makanan.deskripsi),
                   const SizedBox(height: 12),
                   _Seksi(
                     judul: 'Bahan utama',
                     isi: makanan.bahanUtama,
                     ikon: Icons.grass,
                   ),
+                  if (makanan.varian.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    _SeksiVarian(varian: makanan.varian),
+                  ],
                   const SizedBox(height: 12),
                   _Seksi(
                     judul: 'Rekomendasi tempat',
@@ -119,6 +164,12 @@ class DetailScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 12),
+                  // Sejarah sengaja diletakkan paling bawah dan tertutup:
+                  // aplikasi ini katalog kuliner, jadi yang pertama terlihat
+                  // harus hidangannya. Asal-usul tetap tersedia bagi yang
+                  // ingin tahu, tanpa menggeser fokus.
+                  _AsalUsulLipat(asalUsul: makanan.asalUsul),
                   const SizedBox(height: 20),
                   _InfoRating(rating: makanan.rating),
                   const SizedBox(height: 32),
@@ -143,10 +194,15 @@ class DetailScreen extends StatelessWidget {
 
 /// SliverAppBar dengan gambar besar yang mengecil saat di-scroll.
 class _KepalaGambar extends StatelessWidget {
-  const _KepalaGambar({required this.makanan, this.heroTag});
+  const _KepalaGambar({
+    required this.makanan,
+    this.heroTag,
+    required this.onBagikan,
+  });
 
   final Makanan makanan;
   final Object? heroTag;
+  final VoidCallback onBagikan;
 
   @override
   Widget build(BuildContext context) {
@@ -173,6 +229,14 @@ class _KepalaGambar extends StatelessWidget {
       actions: [
         Padding(
           padding: const EdgeInsets.all(8),
+          child: _TombolBulat(
+            ikon: Icons.share_outlined,
+            tooltip: 'Bagikan hidangan',
+            onTap: onBagikan,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(8),
           child: _TombolFavorit(nama: makanan.nama),
         ),
         const SizedBox(width: 4),
@@ -186,8 +250,7 @@ class _KepalaGambar extends StatelessWidget {
               gambar: makanan.gambar,
               heroTag: heroTag ?? 'gambar-${makanan.nama}',
               cacheWidth: 1000,
-            ),
-            // Scrim gelap pelan di bawah agar tombol tetap terbaca.
+            ), // Scrim gelap pelan di bawah agar tombol tetap terbaca.
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -303,9 +366,227 @@ class _ChipInfo extends StatelessWidget {
               label,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: skema.onSurfaceVariant),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Seksi jejak sejarah sebuah hidangan.
+/// Asal-usul hidangan dalam bentuk lipatan.
+///
+/// Sengaja dibuat tertutup dan diletakkan paling bawah di layar detail.
+/// Aplikasi ini katalog kuliner: yang pertama terlihat harus hidangannya,
+/// bukan sejarahnya. Narasi dan rujukan tetap tersedia bagi pembaca yang
+/// ingin menelusuri, tanpa mengambil ruang dari isi utama.
+class _AsalUsulLipat extends StatefulWidget {
+  const _AsalUsulLipat({required this.asalUsul});
+
+  final AsalUsul asalUsul;
+
+  @override
+  State<_AsalUsulLipat> createState() => _AsalUsulLipatState();
+}
+
+class _AsalUsulLipatState extends State<_AsalUsulLipat> {
+  bool _terbuka = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final teks = Theme.of(context).textTheme;
+    final skema = Theme.of(context).colorScheme;
+    final asalUsul = widget.asalUsul;
+
+    return Material(
+      color: Permukaan.baca(skema),
+      borderRadius: AppRadius.kartuBulat,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => setState(() => _terbuka = !_terbuka),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.history_edu_outlined,
+                    size: 18,
+                    color: skema.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Asal-usul',
+                      style: teks.titleSmall?.copyWith(color: skema.primary),
+                    ),
+                  ),
+                  AnimatedRotation(
+                    turns: _terbuka ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: Icon(
+                      Icons.expand_more,
+                      size: 22,
+                      color: skema.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+              Text(
+                asalUsul.akarBudaya,
+                style: teks.bodySmall?.copyWith(color: skema.onSurfaceVariant),
+              ),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOut,
+                alignment: Alignment.topCenter,
+                child: _terbuka
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(asalUsul.narasi, style: teks.bodyMedium),
+                            if (asalUsul.catatanPerdebatan != null) ...[
+                              const SizedBox(height: 12),
+                              Container(
+                                padding: const EdgeInsets.fromLTRB(
+                                  12,
+                                  10,
+                                  12,
+                                  10,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: skema.surface,
+                                  borderRadius: AppRadius.sedangBulat,
+                                  border: Border(
+                                    left: BorderSide(
+                                      color: skema.tertiary,
+                                      width: 3,
+                                    ),
+                                  ),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Ada dua versi',
+                                      style: teks.labelSmall?.copyWith(
+                                        color: skema.tertiary,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.4,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      asalUsul.catatanPerdebatan!,
+                                      style: teks.bodySmall?.copyWith(
+                                        color: skema.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 12),
+                            Text(
+                              'Sumber',
+                              style: teks.labelSmall?.copyWith(
+                                color: skema.onSurfaceVariant,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.6,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            for (final sumber in asalUsul.sumber)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 3),
+                                child: Text(
+                                  '${sumber.judul}. ${sumber.penerbit}.',
+                                  style: teks.bodySmall?.copyWith(
+                                    color: skema.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Daftar varian hidangan, mis. kapal selam dan lenjer pada pempek.
+///
+/// Ditampilkan sebagai chip yang bisa digulir mendatar: jumlahnya bisa
+/// tujuh, sedangkan lebar layar terbatas. Tanpa gulir mendatar, chip
+/// terakhir akan terpotong.
+class _SeksiVarian extends StatelessWidget {
+  const _SeksiVarian({required this.varian});
+
+  final List<String> varian;
+
+  @override
+  Widget build(BuildContext context) {
+    final teks = Theme.of(context).textTheme;
+    final skema = Theme.of(context).colorScheme;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(18, 18, 0, 18),
+      decoration: BoxDecoration(
+        color: Permukaan.baca(skema),
+        borderRadius: AppRadius.kartuBulat,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(right: 18),
+            child: Row(
+              children: [
+                Icon(Icons.category_outlined, size: 18, color: skema.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Varian',
+                    style: teks.titleSmall?.copyWith(color: skema.primary),
+                  ),
+                ),
+                Text(
+                  '${varian.length} jenis',
+                  style: teks.labelSmall?.copyWith(
                     color: skema.onSurfaceVariant,
                   ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.only(right: 18),
+            child: Row(
+              children: [
+                for (var i = 0; i < varian.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  Chip(
+                    label: Text(varian[i]),
+                    backgroundColor: skema.surface,
+                    side: BorderSide(color: skema.outlineVariant),
+                  ),
+                ],
+              ],
             ),
           ),
         ],
@@ -315,13 +596,7 @@ class _ChipInfo extends StatelessWidget {
 }
 
 class _Seksi extends StatelessWidget {
-  const _Seksi({
-    required this.judul,
-    required this.isi,
-    this.ikon,
-    this.aksi,
-  });
-
+  const _Seksi({required this.judul, required this.isi, this.ikon, this.aksi});
   final String judul;
   final String isi;
   final IconData? ikon;
@@ -338,7 +613,7 @@ class _Seksi extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: skema.surfaceContainerLow,
+        color: Permukaan.baca(skema),
         borderRadius: AppRadius.kartuBulat,
       ),
       child: Column(
