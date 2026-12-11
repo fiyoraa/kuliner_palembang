@@ -66,7 +66,7 @@ class RatingTampilan extends StatelessWidget {
     return Icon(
       icon,
       size: iconSize,
-      color: diAtasGambar ? AppColors.kuning : skema.tertiary,
+      color: diAtasGambar ? AppColors.emasTerang : skema.tertiary,
     );
   }
 }

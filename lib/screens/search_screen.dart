@@ -1,6 +1,8 @@
+import 'package:flutter/services.dart';
 import 'package:kuliner_palembang/data/daftar_makanan.dart';
 import 'package:kuliner_palembang/models/makanan.dart';
 import 'package:kuliner_palembang/screens/detail_screen.dart';
+import 'package:kuliner_palembang/theme/app_theme.dart';
 import 'package:kuliner_palembang/widgets/kondisi_kosong.dart';
 import 'package:kuliner_palembang/widgets/item_muncul.dart';
 import 'package:kuliner_palembang/widgets/makanan_list_tile.dart';
@@ -102,17 +104,21 @@ class _SearchScreenState extends State<SearchScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
             child: SearchBar(
               controller: _controller,
               hintText: 'Cari nama atau bahan…',
-              leading: const Icon(Icons.search, size: 22),
+              leading: Icon(
+                Icons.search,
+                size: 21,
+                color: skema.onSurfaceVariant,
+              ),
               trailing: [
                 if (_kataKunci.isNotEmpty)
                   IconButton(
                     tooltip: 'Hapus pencarian',
                     onPressed: _hapusKataKunci,
-                    icon: const Icon(Icons.close, size: 20),
+                    icon: const Icon(Icons.close, size: 19),
                   ),
                 _TombolUrut(
                   urutan: _urutan,
@@ -124,10 +130,10 @@ class _SearchScreenState extends State<SearchScreen> {
             ),
           ),
           SizedBox(
-            height: 40,
+            height: 38,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               itemCount: _kategoriTersedia.length,
               separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
@@ -135,18 +141,36 @@ class _SearchScreenState extends State<SearchScreen> {
                 return ChoiceChip(
                   label: Text(label),
                   selected: label == _kategori,
-                  onSelected: (_) => setState(() => _kategori = label),
+                  onSelected: (_) {
+                    HapticFeedback.selectionClick();
+                    setState(() => _kategori = label);
+                  },
                 );
               },
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Text(
-              hasil.isEmpty
-                  ? 'Tidak ada hasil'
-                  : '${hasil.length} kuliner ditemukan',
-              style: teks.bodySmall?.copyWith(color: skema.onSurfaceVariant),
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
+            child: Row(
+              children: [
+                Text(
+                  'HASIL',
+                  style: AppTheme.eyebrow(context, warna: skema.onSurfaceVariant),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Container(height: 1, color: skema.outlineVariant),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  hasil.isEmpty
+                      ? 'Tidak ada'
+                      : '${hasil.length} kuliner',
+                  style: teks.labelMedium?.copyWith(
+                    color: skema.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
           ),
           Expanded(
@@ -154,6 +178,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 ? KondisiKosong(
                     ikon: Icons.search_off,
                     judul: 'Belum ketemu',
+                    eyebrow: 'Tidak ada hasil',
                     pesan:
                         'Coba kata lain seperti "pempek" atau "pindang", '
                         'atau longgarkan filternya.',
@@ -198,11 +223,17 @@ class _TombolUrut extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final skema = Theme.of(context).colorScheme;
+
     return PopupMenuButton<Urutan>(
       tooltip: 'Urutkan hasil',
       initialValue: urutan,
       onSelected: onPilih,
-      icon: const Icon(Icons.swap_vert, size: 22),
+      icon: Icon(
+        urutan == Urutan.relevan ? Icons.swap_vert : Icons.swap_vert_circle,
+        size: 21,
+        color: urutan == Urutan.relevan ? skema.onSurfaceVariant : skema.primary,
+      ),
       itemBuilder: (context) => [
         for (final entry in _label.entries)
           CheckedPopupMenuItem<Urutan>(

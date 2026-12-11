@@ -23,11 +23,24 @@ class FavoritScreen extends StatelessWidget {
         actions: [
           if (daftar.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(right: 16),
+              padding: const EdgeInsets.only(right: 20),
               child: Center(
-                child: Text(
-                  '${daftar.length}',
-                  style: teks.labelLarge?.copyWith(color: skema.primary),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: skema.primaryContainer,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    '${daftar.length}',
+                    style: teks.labelMedium?.copyWith(
+                      color: skema.onPrimaryContainer,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -37,6 +50,7 @@ class FavoritScreen extends StatelessWidget {
           ? KondisiKosong(
               ikon: Icons.favorite_border,
               judul: 'Favoritmu masih kosong',
+              eyebrow: 'Belum ada simpanan',
               pesan:
                   'Ketuk ikon hati di halaman detail untuk menyimpan '
                   'kuliner yang ingin kamu coba nanti.',
@@ -45,7 +59,7 @@ class FavoritScreen extends StatelessWidget {
               onAksi: () => TabNavigasi.of(context).pindahKe(TabMenu.utama),
             )
           : ListView.builder(
-              padding: const EdgeInsets.fromLTRB(0, 8, 0, 24),
+              padding: const EdgeInsets.fromLTRB(0, 10, 0, 24),
               itemCount: daftar.length,
               itemBuilder: (context, index) {
                 final item = daftar[index];

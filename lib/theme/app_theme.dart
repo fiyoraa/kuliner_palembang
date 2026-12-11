@@ -1,31 +1,34 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Warna merek yang tetap dipakai di seluruh aplikasi.
 ///
-/// Skema Material 3 di bawah diturunkan dari [merahTua] sebagai *seed*, lalu
-/// peran warnanya ditata ulang: merah hanya untuk aksen (tombol, hati, item
-/// aktif), navy untuk teks & elemen pendukung, emas untuk rating.
+/// Paletnya diambil dari songket Palembang: marun tua kain tenun, emas benang
+/// songket, dan ivory hangat sebagai latar. Merah hanya untuk aksen utama,
+/// navy untuk pendukung, emas untuk ornamen dan rating.
 class AppColors {
   AppColors._();
 
-  /// Merah bata, aksen utama (tombol, hati favorit, chip aktif).
-  static const merahTua = Color(0xFFA94442);
+  /// Marun songket, aksen utama (tombol, hati favorit, chip aktif).
+  static const marun = Color(0xFF7E2A27);
 
-  /// Navy, identitas merek di logo dan elemen pendukung.
-  static const navy = Color(0xFF1E3A5F);
+  /// Marun paling tua, ujung gradien monogram dan avatar.
+  static const marunGelap = Color(0xFF4E1513);
 
-  /// Tinta navy gelap untuk teks utama: navy tapi lebih terbaca di atas putih.
-  static const tinta = Color(0xFF1B2733);
+  /// Navy, identitas pendukung di logo dan elemen informasi.
+  static const navy = Color(0xFF24384F);
 
-  /// Emas terang, bintang rating di atas latar gelap/gambar.
-  static const kuning = Color(0xFFE8B923);
+  /// Tinta hangat untuk teks utama: bukan hitam pekat, sedikit kecokelatan.
+  static const tinta = Color(0xFF241B17);
 
-  /// Emas tua, bintang rating di atas latar terang (kontras memadai).
-  static const kuningTua = Color(0xFF9A7100);
+  /// Emas benang songket, dipakai di atas latar gelap/gambar.
+  static const emasTerang = Color(0xFFE6C381);
 
-  /// Putih hangat tipis, latar layar, bukan putih polos.
-  static const putihHangat = Color(0xFFFFFBF9);
+  /// Emas tua, untuk teks dan garis di atas latar terang (kontras memadai).
+  static const emasTua = Color(0xFF8A6A28);
+
+  /// Ivory hangat, latar layar. Bukan putih polos agar foto makanan tidak
+  /// terasa "menempel" di kertas digital.
+  static const ivory = Color(0xFFFBF7F1);
 }
 
 /// Permukaan kartu: aturan kapan memakai warna latar yang mana.
@@ -36,7 +39,7 @@ class AppColors {
 /// * **Jelajah**, kartu bergambar penuh. Dipakai untuk menjelajah isi
 ///   katalog: grid beranda dan sorotan "Makanan Hari Ini". Di sini foto yang
 ///   bicara, UI hanya memberi bingkai.
-/// * **Baca** ([baca]), latar tonal `surfaceContainerLow` tanpa bayangan.
+/// * **Baca** ([baca]), latar tonal `surfaceContainerLow` bergaris tipis.
 ///   Dipakai untuk semua blok yang isinya harus dibaca: seksi di layar
 ///   detail, kartu statistik, dan kartu pengaturan di profil.
 /// * **Pilih** ([pilih]), latar `surfaceContainerLowest` dengan garis tipis.
@@ -54,80 +57,164 @@ class Permukaan {
 
   /// Latar baris yang bisa diketuk menuju layar lain.
   static Color pilih(ColorScheme s) => s.surfaceContainerLowest;
+
+  /// Garis tepi tipis untuk semua blok.
+  static BorderSide tepi(ColorScheme s) => BorderSide(
+    color: s.outlineVariant.withValues(alpha: 0.75),
+    width: 0.8,
+  );
 }
 
 /// Ukuran sudut yang dipakai konsisten di seluruh aplikasi.
 class AppRadius {
   AppRadius._();
 
-  static const kecil = 8.0;
-  static const sedang = 12.0;
-  static const kartu = 20.0;
-  static const panel = 28.0;
+  static const sedang = 14.0;
+  static const kartu = 22.0;
+  static const panel = 32.0;
 
-  static final kecilBulat = BorderRadius.circular(kecil);
   static final sedangBulat = BorderRadius.circular(sedang);
   static final kartuBulat = BorderRadius.circular(kartu);
   static final panelBulat = BorderRadius.circular(panel);
 }
 
+/// Jarak antarunsur. Kelipatan 8 dengan satu setengah-langkah, supaya ritme
+/// halaman terasa disusun, bukan ditumpuk.
+class AppJarak {
+  AppJarak._();
+
+  static const sedang = 16.0;
+  static const besar = 24.0;
+  static const blok = 32.0;
+}
+
+/// Durasi animasi yang dipakai bersama.
+class AppGerak {
+  AppGerak._();
+
+  static const cepat = Duration(milliseconds: 160);
+  static const sedang = Duration(milliseconds: 240);
+}
+
 class AppTheme {
   AppTheme._();
 
-  static TextTheme _tipografi(TextTheme dasar, ColorScheme skema) {
-    // Poppins versi lokal (assets/fonts) dipakai sebagai fallback, sehingga
-    // aplikasi tetap tampil benar saat demo tanpa internet.
-    final teks = GoogleFonts.poppinsTextTheme(dasar)
-        .apply(bodyColor: skema.onSurface, displayColor: skema.onSurface);
+  /// Gaya "eyebrow": label kecil huruf kapital ber-tracking lebar, di atas
+  /// judul atau sebagai penanda seksi. Ini yang memberi rasa editorial.
+  static TextStyle? eyebrow(BuildContext context, {Color? warna}) {
+    final skema = Theme.of(context).colorScheme;
+    return Theme.of(context).textTheme.labelSmall?.copyWith(
+      fontSize: 10.5,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 1.7,
+      height: 1.2,
+      color: warna ?? skema.tertiary,
+    );
+  }
 
-    return teks.copyWith(
-      headlineLarge: teks.headlineLarge?.copyWith(
-        fontSize: 32,
-        fontWeight: FontWeight.w600,
-        letterSpacing: -0.6,
-        height: 1.2,
+  /// Gaya serif (Lora) untuk judul dan angka besar.
+  static TextStyle? serif(
+    TextStyle? dasar, {
+    double? ukuran,
+    FontWeight? berat,
+    double? tinggi,
+    double? spasi,
+    Color? warna,
+  }) {
+    return dasar?.copyWith(
+      fontFamily: 'Lora',
+      fontSize: ukuran,
+      fontWeight: berat,
+      height: tinggi,
+      letterSpacing: spasi,
+      color: warna,
+    );
+  }
+
+  static TextTheme _tipografi(TextTheme dasar, ColorScheme skema) {
+    // Dua keluarga huruf: Lora (serif) untuk judul dan angka besar, Poppins
+    // untuk teks badan dan label. Keduanya dipasang dari assets/fonts
+    // sehingga tampilan benar saat demo tanpa internet.
+    final poppins = dasar.apply(
+      fontFamily: 'Poppins',
+      bodyColor: skema.onSurface,
+      displayColor: skema.onSurface,
+    );
+
+    return poppins.copyWith(
+      displayLarge: serif(
+        poppins.displayLarge,
+        ukuran: 46,
+        berat: FontWeight.w500,
+        tinggi: 1.1,
+        spasi: -1.2,
       ),
-      headlineMedium: teks.headlineMedium?.copyWith(
-        fontSize: 28,
-        fontWeight: FontWeight.w600,
-        letterSpacing: -0.4,
-        height: 1.25,
+      displayMedium: serif(
+        poppins.displayMedium,
+        ukuran: 38,
+        berat: FontWeight.w500,
+        tinggi: 1.12,
+        spasi: -1,
       ),
-      headlineSmall: teks.headlineSmall?.copyWith(
-        fontSize: 24,
-        fontWeight: FontWeight.w600,
-        letterSpacing: -0.3,
-        height: 1.3,
+      displaySmall: serif(
+        poppins.displaySmall,
+        ukuran: 32,
+        berat: FontWeight.w500,
+        tinggi: 1.15,
+        spasi: -0.8,
       ),
-      titleLarge: teks.titleLarge?.copyWith(
-        fontSize: 20,
-        fontWeight: FontWeight.w600,
-        height: 1.35,
+      headlineLarge: serif(
+        poppins.headlineLarge,
+        ukuran: 32,
+        berat: FontWeight.w500,
+        tinggi: 1.18,
+        spasi: -0.6,
       ),
-      titleMedium: teks.titleMedium?.copyWith(
+      headlineMedium: serif(
+        poppins.headlineMedium,
+        ukuran: 27,
+        berat: FontWeight.w500,
+        tinggi: 1.22,
+        spasi: -0.4,
+      ),
+      headlineSmall: serif(
+        poppins.headlineSmall,
+        ukuran: 23,
+        berat: FontWeight.w500,
+        tinggi: 1.28,
+        spasi: -0.2,
+      ),
+      titleLarge: serif(
+        poppins.titleLarge,
+        ukuran: 20,
+        berat: FontWeight.w500,
+        tinggi: 1.3,
+        spasi: -0.1,
+      ),
+      titleMedium: poppins.titleMedium?.copyWith(
         fontSize: 16,
         fontWeight: FontWeight.w600,
         height: 1.4,
       ),
-      titleSmall: teks.titleSmall?.copyWith(
+      titleSmall: poppins.titleSmall?.copyWith(
         fontSize: 14,
         fontWeight: FontWeight.w600,
         height: 1.4,
       ),
-      bodyLarge: teks.bodyLarge?.copyWith(fontSize: 15, height: 1.65),
-      bodyMedium: teks.bodyMedium?.copyWith(fontSize: 14, height: 1.65),
-      bodySmall: teks.bodySmall?.copyWith(fontSize: 12.5, height: 1.55),
-      labelLarge: teks.labelLarge?.copyWith(
+      bodyLarge: poppins.bodyLarge?.copyWith(fontSize: 15, height: 1.7),
+      bodyMedium: poppins.bodyMedium?.copyWith(fontSize: 14, height: 1.65),
+      bodySmall: poppins.bodySmall?.copyWith(fontSize: 12.5, height: 1.55),
+      labelLarge: poppins.labelLarge?.copyWith(
         fontSize: 14,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.1,
       ),
-      labelMedium: teks.labelMedium?.copyWith(
+      labelMedium: poppins.labelMedium?.copyWith(
         fontSize: 12,
         fontWeight: FontWeight.w500,
         letterSpacing: 0.1,
       ),
-      labelSmall: teks.labelSmall?.copyWith(
+      labelSmall: poppins.labelSmall?.copyWith(
         fontSize: 11,
         fontWeight: FontWeight.w500,
         letterSpacing: 0.2,
@@ -138,63 +225,65 @@ class AppTheme {
   static ColorScheme _skema(Brightness kecerahan) {
     final terang = kecerahan == Brightness.light;
 
-    // Seed: merah bata. Varian fidelity membuat merah tetap pekat, // tidak pudar menjadi cokelat muda.
+    // Seed: marun songket. Varian fidelity membuat marun tetap pekat dan
+    // tidak pudar menjadi cokelat muda; peran warna lalu ditata ulang di
+    // bawah agar permukaan tetap hangat seperti ivory, bukan kelabu.
     return ColorScheme.fromSeed(
-      seedColor: AppColors.merahTua,
+      seedColor: AppColors.marun,
       brightness: kecerahan,
       dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
     ).copyWith(
-      // Aksen utama: merah bata yang dipakai apa adanya (kontras 5,9:1
-      // terhadap putih, lolos AA untuk tombol & teks).
-      primary: terang ? AppColors.merahTua : const Color(0xFFFFB3AF),
-      onPrimary: terang ? Colors.white : const Color(0xFF571D1D),
+      primary: terang ? AppColors.marun : const Color(0xFFF0B4AE),
+      onPrimary: terang ? Colors.white : const Color(0xFF4C1310),
       primaryContainer: terang
-          ? const Color(0xFFFFDAD6)
-          : const Color(0xFF7F2A24),
+          ? const Color(0xFFF6DDD9)
+          : const Color(0xFF6E2421),
       onPrimaryContainer: terang
-          ? const Color(0xFF6B1A16)
-          : const Color(0xFFFFDAD6), // Navy sebagai peran pendukung (ikon, penanda lokasi, tombol sekunder).
-      secondary: terang ? AppColors.navy : const Color(0xFFA6C8FF),
-      onSecondary: terang ? Colors.white : const Color(0xFF0D2A4A),
+          ? const Color(0xFF5C1A18)
+          : const Color(0xFFFFD6D1),
+      // Navy sebagai peran pendukung (ikon informasi, tombol sekunder).
+      secondary: terang ? AppColors.navy : const Color(0xFFA9C4DE),
+      onSecondary: terang ? Colors.white : const Color(0xFF102437),
       secondaryContainer: terang
-          ? const Color(0xFFDCE7F5)
-          : const Color(0xFF2A4363),
+          ? const Color(0xFFDDE7F2)
+          : const Color(0xFF2A4057),
       onSecondaryContainer: terang
-          ? const Color(0xFF10263D)
-          : const Color(
-              0xFFDCE7F5,
-            ), // Emas sebagai warna rating & penanda kecil.
-      tertiary: terang ? AppColors.kuningTua : const Color(0xFFE9C46A),
-      onTertiary: terang ? Colors.white : const Color(0xFF2A1C00),
+          ? const Color(0xFF16283B)
+          : const Color(0xFFD6E4F2),
+      // Emas sebagai warna rating, ornamen, dan penanda seksi.
+      tertiary: terang ? AppColors.emasTua : AppColors.emasTerang,
+      onTertiary: terang ? Colors.white : const Color(0xFF3B2A00),
       tertiaryContainer: terang
-          ? const Color(0xFFFFE8B0)
-          : const Color(0xFF5C4300),
+          ? const Color(0xFFF6E8C8)
+          : const Color(0xFF58431A),
       onTertiaryContainer: terang
-          ? const Color(0xFF2A1C00)
-          : const Color(0xFFFFE8B0), // Latar: putih hangat tipis, bukan putih polos, agar foto makanan
-      // tidak terasa "menempel" di kertas digital.
-      surface: terang ? AppColors.putihHangat : const Color(0xFF161110),
-      onSurface: terang ? AppColors.tinta : const Color(0xFFF3E7E4),
+          ? const Color(0xFF3A2B06)
+          : const Color(0xFFFFE3AF),
+      // Latar: ivory hangat (terang) dan cokelat hampir hitam (gelap).
+      surface: terang ? AppColors.ivory : const Color(0xFF17110F),
+      onSurface: terang ? AppColors.tinta : const Color(0xFFF4E9E1),
       onSurfaceVariant: terang
-          ? const Color(0xFF5A6470)
-          : const Color(0xFFD5C2BF),
-      surfaceContainerLowest: terang ? Colors.white : const Color(0xFF100C0C),
+          ? const Color(0xFF6A5A50)
+          : const Color(0xFFD0BDB0),
+      surfaceContainerLowest: terang
+          ? Colors.white
+          : const Color(0xFF110C0B),
       surfaceContainerLow: terang
-          ? const Color(0xFFFFF5F2)
-          : const Color(0xFF1E1918),
+          ? const Color(0xFFF7F0E7)
+          : const Color(0xFF1E1714),
       surfaceContainer: terang
-          ? const Color(0xFFFAEDEA)
-          : const Color(0xFF231E1D),
+          ? const Color(0xFFF2E9DE)
+          : const Color(0xFF241C19),
       surfaceContainerHigh: terang
-          ? const Color(0xFFF5E5E2)
-          : const Color(0xFF2E2827),
+          ? const Color(0xFFECE2D4)
+          : const Color(0xFF2E241F),
       surfaceContainerHighest: terang
-          ? const Color(0xFFF0DEDA)
-          : const Color(0xFF3A3332),
-      outline: terang ? const Color(0xFF8A7B78) : const Color(0xFFA6908D),
+          ? const Color(0xFFE6DAC9)
+          : const Color(0xFF3A2D27),
+      outline: terang ? const Color(0xFF9C887A) : const Color(0xFF9F8B7D),
       outlineVariant: terang
-          ? const Color(0xFFE6DAD7)
-          : const Color(0xFF4E4240),
+          ? const Color(0xFFE5D9C9)
+          : const Color(0xFF4B3C35),
     );
   }
 
@@ -207,12 +296,15 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: skema,
       splashFactory: InkSparkle.splashFactory,
+      fontFamily: 'Poppins',
     );
     final teks = _tipografi(dasar.textTheme, skema);
+    final tepiKartu = Permukaan.tepi(skema);
 
     return dasar.copyWith(
       textTheme: teks,
-      scaffoldBackgroundColor: skema.surface, // AppBar menyatu dengan latar: tanpa bayangan, judul rata kiri.
+      scaffoldBackgroundColor: skema.surface,
+      // AppBar menyatu dengan latar: tanpa bayangan, judul rata kiri, serif.
       appBarTheme: AppBarTheme(
         backgroundColor: skema.surface,
         surfaceTintColor: Colors.transparent,
@@ -220,19 +312,26 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: teks.titleLarge?.copyWith(
-          color: skema.onSurface,
-          fontWeight: FontWeight.w600,
+        titleTextStyle: AppTheme.serif(
+          teks.titleLarge,
+          ukuran: 20,
+          berat: FontWeight.w500,
+          warna: skema.onSurface,
         ),
         iconTheme: IconThemeData(color: skema.onSurface, size: 22),
-      ), // Kartu mengandalkan warna permukaan + sudut besar, bukan bayangan tebal.
+      ),
+      // Kartu mengandalkan warna permukaan, sudut besar, dan garis tipis.
+      // Tanpa bayangan: kedalaman datang dari perbedaan tonal, bukan kabut.
       cardTheme: CardThemeData(
         color: skema.surfaceContainerLowest,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.kartuBulat),
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.kartuBulat,
+          side: tepiKartu,
+        ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -246,11 +345,11 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: skema.secondary,
+          foregroundColor: skema.onSurface,
           minimumSize: const Size(0, 52),
           padding: const EdgeInsets.symmetric(horizontal: 20),
           textStyle: teks.labelLarge,
-          side: BorderSide(color: skema.outlineVariant, width: 1.2),
+          side: BorderSide(color: skema.outlineVariant, width: 1),
           shape: RoundedRectangleBorder(borderRadius: AppRadius.sedangBulat),
         ),
       ),
@@ -265,9 +364,10 @@ class AppTheme {
         backgroundColor: skema.primary,
         foregroundColor: skema.onPrimary,
         elevation: 2,
-      ), // Navigasi bawah: indikator pil tonal, ikon outlined → filled.
+      ),
+      // Navigasi bawah: indikator pil tonal, ikon outlined → filled.
       navigationBarTheme: NavigationBarThemeData(
-        height: 72,
+        height: 76,
         backgroundColor: skema.surfaceContainerLowest,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -277,6 +377,8 @@ class AppTheme {
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final aktif = states.contains(WidgetState.selected);
           return teks.labelMedium?.copyWith(
+            fontSize: 11.5,
+            letterSpacing: 0.2,
             fontWeight: aktif ? FontWeight.w600 : FontWeight.w500,
             color: aktif ? skema.onPrimaryContainer : skema.onSurfaceVariant,
           );
@@ -284,15 +386,15 @@ class AppTheme {
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final aktif = states.contains(WidgetState.selected);
           return IconThemeData(
-            size: 24,
+            size: 23,
             color: aktif ? skema.onPrimaryContainer : skema.onSurfaceVariant,
           );
         }),
       ),
       chipTheme: ChipThemeData(
-        // Nonaktif: tonal tipis. Aktif: merah bata pekat dengan teks putih, // pilihan kategori langsung terlihat, bukan sekadar warna pastel
-        // yang mirip dengan yang tidak dipilih.
-        backgroundColor: skema.surfaceContainerLow,
+        // Nonaktif: latar transparan bergaris tipis. Aktif: marun pekat
+        // dengan teks putih, pilihan langsung terlihat.
+        backgroundColor: Colors.transparent,
         selectedColor: skema.primary,
         labelStyle: teks.labelMedium!.copyWith(color: skema.onSurfaceVariant),
         secondaryLabelStyle: teks.labelMedium!.copyWith(
@@ -304,14 +406,13 @@ class AppTheme {
             color: states.contains(WidgetState.selected)
                 ? skema.primary
                 : skema.outlineVariant,
+            width: 1,
           );
         }),
         shape: const StadiumBorder(),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
         showCheckmark: false,
-      ), // Tombol pilihan bersegmen: bawaan Material memakai secondaryContainer
-      // (biru muda) yang bertabrakan dengan palet hangat, jadi segmen aktif
-      // memakai merah bata tonal seperti chip.
+      ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
           backgroundColor: WidgetStateProperty.resolveWith((states) {
@@ -326,7 +427,7 @@ class AppTheme {
           }),
           side: WidgetStatePropertyAll(BorderSide(color: skema.outlineVariant)),
         ),
-      ), // Kolom isian: permukaan tonal, garis tipis, fokus merah.
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: skema.surfaceContainerLow,
@@ -366,14 +467,26 @@ class AppTheme {
         shadowColor: const WidgetStatePropertyAll(Colors.transparent),
         side: WidgetStatePropertyAll(BorderSide(color: skema.outlineVariant)),
         shape: WidgetStatePropertyAll(
-          StadiumBorder(side: BorderSide(color: skema.outlineVariant)),
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.sedang + 4),
+            side: BorderSide(color: skema.outlineVariant),
+          ),
         ),
         padding: const WidgetStatePropertyAll(
-          EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         ),
         textStyle: WidgetStatePropertyAll(teks.bodyMedium),
         hintStyle: WidgetStatePropertyAll(
           teks.bodyMedium?.copyWith(color: skema.onSurfaceVariant),
+        ),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: skema.surfaceContainerLowest,
+        surfaceTintColor: Colors.transparent,
+        elevation: 3,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.sedangBulat,
+          side: Permukaan.tepi(skema),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
@@ -388,6 +501,14 @@ class AppTheme {
         color: skema.outlineVariant,
         thickness: 1,
         space: 1,
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: skema.primary,
+      ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: skema.primary,
+        selectionColor: skema.primaryContainer,
+        selectionHandleColor: skema.primary,
       ),
       iconTheme: IconThemeData(color: skema.onSurfaceVariant, size: 22),
       pageTransitionsTheme: const PageTransitionsTheme(

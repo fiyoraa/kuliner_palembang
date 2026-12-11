@@ -2,13 +2,13 @@ import 'package:kuliner_palembang/models/makanan.dart';
 import 'package:kuliner_palembang/theme/app_theme.dart';
 import 'package:kuliner_palembang/widgets/makanan_gambar.dart';
 import 'package:kuliner_palembang/widgets/rating_tampilan.dart';
+import 'package:kuliner_palembang/widgets/tekan_halus.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Baris untuk ListView layar pencarian dan favorit.
 ///
-/// Kategori dan harga ditampilkan di bawah nama supaya pengguna bisa
-/// membandingkan tanpa harus membuka tiap detail; rating pindah ke kanan
-/// agar tidak berdesakan dengan nama yang panjang.
+/// Foto persegi bersudut sedang di kiri, nama serif, lalu kategori & harga di
+/// bawahnya. Rating pindah ke kanan agar tidak berdesakan dengan nama panjang.
 class MakananListTile extends StatelessWidget {
   const MakananListTile({
     super.key,
@@ -24,28 +24,27 @@ class MakananListTile extends StatelessWidget {
     final teks = Theme.of(context).textTheme;
     final skema = Theme.of(context).colorScheme;
 
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      color: Permukaan.pilih(skema),
-      // Garis tepi menandai "baris yang bisa dibuka menuju layar lain"
-      // menurut aturan permukaan kartu di app_theme.dart.
-      shape: RoundedRectangleBorder(
-        borderRadius: AppRadius.kartuBulat,
-        side: BorderSide(color: skema.outlineVariant),
-      ),
-      child: InkWell(
-        onTap: onTap,
+    return TekanHalus(
+      onTap: onTap,
+      skala: 0.985,
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+        decoration: BoxDecoration(
+          color: Permukaan.pilih(skema),
+          borderRadius: AppRadius.kartuBulat,
+          border: Border.fromBorderSide(Permukaan.tepi(skema)),
+        ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+          padding: const EdgeInsets.all(10),
           child: Row(
             children: [
               ClipRRect(
-                borderRadius: AppRadius.kecilBulat,
+                borderRadius: AppRadius.sedangBulat,
                 child: MakananGambar(
                   gambar: makanan.gambar,
-                  height: 64,
-                  width: 64,
-                  cacheWidth: 128,
+                  height: 76,
+                  width: 76,
+                  cacheWidth: 160,
                 ),
               ),
               const SizedBox(width: 14),
@@ -58,9 +57,14 @@ class MakananListTile extends StatelessWidget {
                       makanan.nama,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: teks.titleSmall,
+                      style: AppTheme.serif(
+                        teks.titleMedium,
+                        ukuran: 16.5,
+                        berat: FontWeight.w600,
+                        spasi: -0.2,
+                      ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 3),
                     Text(
                       makanan.kategori,
                       maxLines: 1,
@@ -69,7 +73,7 @@ class MakananListTile extends StatelessWidget {
                         color: skema.onSurfaceVariant,
                       ),
                     ),
-                    const SizedBox(height: 5),
+                    const SizedBox(height: 7),
                     // Satu baris sendiri: bila digabung dengan kategori,
                     // "Rp4.500–Rp110.000" terpotong di layar 360dp.
                     if (makanan.rating > 0)
@@ -81,7 +85,7 @@ class MakananListTile extends StatelessWidget {
                           Icon(
                             Icons.payments_outlined,
                             size: 13,
-                            color: skema.onSurfaceVariant,
+                            color: skema.tertiary,
                           ),
                           const SizedBox(width: 4),
                           Flexible(
@@ -100,11 +104,11 @@ class MakananListTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               Icon(
                 Icons.chevron_right,
                 size: 20,
-                color: skema.onSurfaceVariant,
+                color: skema.onSurfaceVariant.withValues(alpha: 0.7),
               ),
             ],
           ),

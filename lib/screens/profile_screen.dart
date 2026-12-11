@@ -3,6 +3,8 @@ import 'package:kuliner_palembang/providers/favorit_provider.dart';
 import 'package:kuliner_palembang/providers/profil_provider.dart';
 import 'package:kuliner_palembang/providers/tema_provider.dart';
 import 'package:kuliner_palembang/theme/app_theme.dart';
+import 'package:kuliner_palembang/widgets/app_brand.dart';
+import 'package:kuliner_palembang/widgets/ornamen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -92,42 +94,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
           if (!_sedangEdit)
             Padding(
               padding: const EdgeInsets.only(right: 8),
-              child: TextButton(
+              child: TextButton.icon(
                 onPressed: _mulaiEdit,
-                child: const Text('Edit'),
+                icon: const Icon(Icons.edit_outlined, size: 17),
+                label: const Text('Edit'),
               ),
             ),
         ],
       ),
       body: ListView(
         key: const Key('daftar-profil'),
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
           Center(
             child: Column(
               children: [
-                Container(
-                  width: 96,
-                  height: 96,
-                  decoration: BoxDecoration(
-                    color: skema.primaryContainer,
-                    shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    inisial,
-                    style: teks.headlineMedium?.copyWith(
-                      color: skema.onPrimaryContainer,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
+                MonogramBesar(inisial: inisial),
+                const SizedBox(height: 18),
                 Text(
                   profil.nama,
                   textAlign: TextAlign.center,
-                  style: teks.titleLarge,
+                  style: AppTheme.serif(
+                    teks.headlineSmall,
+                    ukuran: 25,
+                    berat: FontWeight.w500,
+                    spasi: -0.3,
+                  ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Text(
                   profil.email,
                   textAlign: TextAlign.center,
@@ -135,10 +129,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     color: skema.onSurfaceVariant,
                   ),
                 ),
+                const SizedBox(height: 14),
+                GarisEmas(lebar: 120, warna: skema.tertiary.withValues(alpha: 0.55)),
               ],
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 28),
           Row(
             children: [
               Expanded(
@@ -160,12 +156,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 28),
           const _KartuTema(),
-          const SizedBox(height: 28),
-          Text(
-            _sedangEdit ? 'Ubah data diri' : 'Data diri',
-            style: teks.titleMedium,
+          const SizedBox(height: 32),
+          Row(
+            children: [
+              Text(
+                _sedangEdit ? 'Ubah data diri' : 'Data diri',
+                style: teks.titleMedium,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Container(height: 1, color: skema.outlineVariant),
+              ),
+            ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Form(
             key: _formKey,
             child: Column(
@@ -293,13 +297,26 @@ class _KartuTema extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.brightness_6_outlined, size: 22, color: skema.primary),
-              const SizedBox(width: 12),
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: skema.tertiaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.brightness_6_outlined,
+                  size: 17,
+                  color: skema.onTertiaryContainer,
+                ),
+              ),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Tampilan', style: teks.titleMedium),
+                    const SizedBox(height: 1),
                     Text(
                       'Terang, gelap, atau ikuti pengaturan HP.',
                       style: teks.bodySmall?.copyWith(
@@ -382,26 +399,26 @@ class _PilihanTema extends StatelessWidget {
           onTap: onTap,
           borderRadius: AppRadius.sedangBulat,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
+            duration: AppGerak.cepat,
             curve: Curves.easeOut,
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+            padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
             decoration: BoxDecoration(
               color: aktif
                   ? skema.primaryContainer
-                  : skema.surfaceContainerHighest,
+                  : skema.surfaceContainerHighest.withValues(alpha: 0.6),
               borderRadius: AppRadius.sedangBulat,
               // Garis transparan saat tidak aktif: ketebalan tetap sama,
               // jadi ubin tidak bergeser saat dipilih.
               border: Border.all(
                 color: aktif ? skema.primary : Colors.transparent,
-                width: 1.4,
+                width: 1.3,
               ),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(ikon, size: 18, color: warnaIsi),
-                const SizedBox(height: 3),
+                const SizedBox(height: 4),
                 Text(
                   label,
                   maxLines: 1,
@@ -437,37 +454,34 @@ class _KartuStatistik extends StatelessWidget {
     final skema = Theme.of(context).colorScheme;
 
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
         color: Permukaan.baca(skema),
         borderRadius: AppRadius.kartuBulat,
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(ikon, size: 22, color: skema.primary),
-          const SizedBox(width: 14),
+          Icon(ikon, size: 18, color: skema.tertiary),
+          const SizedBox(height: 10),
           // Expanded wajib: tanpa itu teks yang melebar (mis. "Hidangan" saat
           // ukuran teks sistem diperbesar) mendorong ubin melebihi lebarnya.
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  nilai,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: teks.titleLarge,
-                ),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: teks.bodySmall?.copyWith(
-                    color: skema.onSurfaceVariant,
-                  ),
-                ),
-              ],
+          Text(
+            nilai,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTheme.serif(
+              teks.headlineSmall,
+              ukuran: 26,
+              berat: FontWeight.w500,
+              warna: skema.onSurface,
             ),
+          ),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: teks.bodySmall?.copyWith(color: skema.onSurfaceVariant),
           ),
         ],
       ),

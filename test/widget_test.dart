@@ -112,6 +112,18 @@ void main() {
 
       await tester.tap(find.text('Profil'));
       await tester.pump(const Duration(milliseconds: 400));
+      // Form "Data diri" letaknya di bawah statistik & pemilih tema, jadi
+      // pada layar pendek ia berada di luar lipatan.
+      await tester.scrollUntilVisible(
+        find.text('Data diri'),
+        300,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('daftar-profil')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       expect(find.text('Data diri'), findsOneWidget);
 
       await tester.tap(find.text('Cari'));

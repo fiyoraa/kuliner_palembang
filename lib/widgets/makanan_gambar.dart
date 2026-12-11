@@ -7,8 +7,6 @@ class MakananGambar extends StatelessWidget {
     required this.gambar,
     this.height,
     this.width,
-    this.fit = BoxFit.cover,
-    this.borderRadius,
     this.heroTag,
     this.cacheWidth,
   });
@@ -16,8 +14,6 @@ class MakananGambar extends StatelessWidget {
   final String gambar;
   final double? height;
   final double? width;
-  final BoxFit fit;
-  final BorderRadius? borderRadius;
   final Object? heroTag;
 
   /// Batas lebar decode (px); ~2x untuk layar retina pada thumbnail.
@@ -35,18 +31,17 @@ class MakananGambar extends StatelessWidget {
       gambar,
       height: height,
       width: width,
-      fit: fit,
+      fit: BoxFit.cover,
       cacheWidth: resolvedCache,
       errorBuilder: (context, error, stackTrace) => _placeholder(context),
       frameBuilder: (context, child, frame, wasSyncLoaded) {
         if (wasSyncLoaded || frame != null) return child;
-        return _placeholder(context, showProgress: true);
+        // Blok tonal statis, tanpa lingkaran berputar: grid yang diisi
+        // indikator berdenyut terasa berisik, sedangkan bidang warna senada
+        // terbaca sebagai bagian tata letak.
+        return _placeholder(context);
       },
     );
-
-    if (borderRadius != null) {
-      image = ClipRRect(borderRadius: borderRadius!, child: image);
-    }
 
     if (heroTag != null) {
       image = Hero(tag: heroTag!, child: image);
@@ -55,33 +50,24 @@ class MakananGambar extends StatelessWidget {
     return image;
   }
 
-  Widget _placeholder(BuildContext context, {bool showProgress = false}) {
+  Widget _placeholder(BuildContext context) {
     final warna = Theme.of(context).colorScheme;
 
     // Saat height/width berupa double.infinity (mis. di dalam GridView),
     // ikon memakai ukuran tetap supaya tidak menghasilkan ukuran tak hingga.
     final acuan = height ?? width ?? 200;
-    final ukuranIkon = (acuan.isFinite ? acuan : 200) * 0.28;
+    final ukuranIkon = (acuan.isFinite ? acuan : 200) * 0.26;
 
     return Container(
       height: height,
       width: width,
       color: warna.surfaceContainerHigh,
       alignment: Alignment.center,
-      child: showProgress
-          ? SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: warna.primary,
-              ),
-            )
-          : Icon(
-              Icons.restaurant,
-              size: ukuranIkon.clamp(20, 64),
-              color: warna.onSurfaceVariant.withValues(alpha: 0.6),
-            ),
+      child: Icon(
+        Icons.restaurant,
+        size: ukuranIkon.clamp(20, 64),
+        color: warna.onSurfaceVariant.withValues(alpha: 0.45),
+      ),
     );
   }
 }
