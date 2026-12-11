@@ -35,6 +35,23 @@ flutter run -d web-server --web-hostname 127.0.0.1 --web-port 8080
 Lalu buka `http://127.0.0.1:8080`. Server mode ini tidak reload otomatis;
 hentikan dan jalankan ulang setelah mengubah kode.
 
+## Tampilan
+
+Bahasa visualnya diambil dari songket Palembang, bukan dari tema template.
+
+- **Palet**: marun kain tenun (`#7E2A27`) sebagai aksen utama, navy sebagai
+  pendukung, emas benang songket untuk ornamen dan rating, latar ivory hangat
+  (`#FBF7F1`) alih-alih putih polos. Mode gelap memakai cokelat hampir hitam.
+- **Tipografi**: dua keluarga huruf, Lora (serif) untuk judul dan angka besar,
+  Poppins untuk teks badan. Keduanya dibundel di `assets/fonts/`, jadi tampilan
+  tetap benar saat demo tanpa internet.
+- **Ornamen**: garis berbelah ketupat, bingkai ganda beraksen emas di sudut
+  (`KartuSongket`), lencana kapital, dan judul seksi bergaya editorial.
+
+Aturan warna, radius, jarak, dan durasi ada di satu tempat:
+`lib/theme/app_theme.dart`. Semua warna permukaan diambil dari `ColorScheme`,
+sehingga otomatis ikut mode terang dan gelap.
+
 ## Struktur
 
 ```
@@ -44,8 +61,8 @@ lib/
   providers/  favorit, profil, tema
   screens/    utama, cari, favorit, profil, detail
   services/   penyimpanan, peta, bagikan
-  theme/      warna, tipografi, aturan permukaan kartu
-  widgets/    kartu, baris daftar, rating, kondisi kosong
+  theme/      palet, tipografi, radius/jarak, aturan permukaan kartu
+  widgets/    kartu, baris daftar, ornamen, rating, kondisi kosong
 ```
 
 ## Uji
